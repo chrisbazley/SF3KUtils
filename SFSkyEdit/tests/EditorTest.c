@@ -576,8 +576,8 @@ static void test2(void)
     redraw_stars_height_cb);
 
   Editor editor, editor2;
-  editor_init(&editor, &edit_sky, (EditorRedrawSelectFn *)NULL);
-  editor_init(&editor2, &edit_sky, (EditorRedrawSelectFn *)NULL);
+  editor_init(&editor, &edit_sky, NULL);
+  editor_init(&editor2, &edit_sky, NULL);
 
   assert(edit_sky_get_sky(&edit_sky) == editor_get_sky(&editor));
   assert(editor_get_sky(&editor) == editor_get_sky(&editor2));
@@ -764,7 +764,7 @@ static void test4(void)
     redraw_stars_height_cb);
 
   Editor editor;
-  editor_init(&editor, &edit_sky, (EditorRedrawSelectFn *)NULL);
+  editor_init(&editor, &edit_sky, NULL);
 
   editor_set_caret_pos(&editor, InsertPos);
 
@@ -805,7 +805,7 @@ static void test6(void)
     redraw_stars_height_cb);
 
   Editor editor;
-  editor_init(&editor, &edit_sky, (EditorRedrawSelectFn *)NULL);
+  editor_init(&editor, &edit_sky, NULL);
 
   assert(editor_set_selection_end(&editor, SelectEnd));
 
@@ -845,7 +845,7 @@ static void test8(void)
     redraw_stars_height_cb);
 
   Editor editor;
-  editor_init(&editor, &edit_sky, (EditorRedrawSelectFn *)NULL);
+  editor_init(&editor, &edit_sky, NULL);
   assert(editor_set_selection_end(&editor, SelectEnd));
   assert(editor_set_plain(&editor, Colour) == EditResult_Changed);
 
@@ -4134,7 +4134,7 @@ static void test76(void)
 {
   /* Set render offset (no callback) */
   EditSky edit_sky;
-  edit_sky_init(&edit_sky, NULL, redraw_bands_cb, (EditSkyRedrawRenderOffsetFn *)NULL, redraw_stars_height_cb);
+  edit_sky_init(&edit_sky, NULL, redraw_bands_cb, NULL, redraw_stars_height_cb);
 
   assert(edit_sky_set_render_offset(&edit_sky, RenderOffset) == EditResult_Changed);
   assert(sky_get_render_offset(edit_sky_get_sky(&edit_sky)) == RenderOffset);
@@ -4147,7 +4147,7 @@ static void test77(void)
 {
   /* Set stars height (no callback) */
   EditSky edit_sky;
-  edit_sky_init(&edit_sky, NULL, redraw_bands_cb, redraw_render_offset_cb, (EditSkyRedrawStarsHeightFn *)NULL);
+  edit_sky_init(&edit_sky, NULL, redraw_bands_cb, redraw_render_offset_cb, NULL);
 
   assert(edit_sky_set_stars_height(&edit_sky, StarsHeight) == EditResult_Changed);
   assert(sky_get_stars_height(edit_sky_get_sky(&edit_sky)) == StarsHeight);

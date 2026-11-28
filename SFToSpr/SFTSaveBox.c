@@ -111,7 +111,7 @@ _Optional SFTSaveBox *SFTSaveBox_initialise(SFTSaveBox *savebox, char const *inp
                                             dialogue_completed,
                                             savebox)))
       {
-        if (userdata_add_to_list(&savebox->super, (UserDataIsSafeFn *)NULL, destroy_item,
+        if (userdata_add_to_list(&savebox->super, NULL, destroy_item,
             data_saved ? input_path : ""))
         {
           do

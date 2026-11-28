@@ -1033,8 +1033,8 @@ static void claim_caret(EditWin *const edit_win)
 {
   assert(edit_win != NULL);
   if (!edit_win->has_input_focus &&
-      !E(entity2_claim(Wimp_MClaimEntity_CaretOrSelection, NULL, (Entity2EstimateMethod *)NULL,
-                       (Saver2WriteMethod *)NULL, caret_lost, edit_win)))
+      !E(entity2_claim(Wimp_MClaimEntity_CaretOrSelection, NULL, NULL,
+                       NULL, caret_lost, edit_win)))
   {
     edit_win->has_input_focus = true;
     redraw_current_select(edit_win);
@@ -2992,11 +2992,11 @@ bool EditWin_export_sel(EditWin *const edit_win, Writer *const writer)
 
   /* Create a temporary sky file */
   EditSky edit_sky;
-  (void)edit_sky_init(&edit_sky, NULL, (EditSkyRedrawBandsFn *)NULL,
-    (EditSkyRedrawRenderOffsetFn *)NULL, (EditSkyRedrawStarsHeightFn *)NULL);
+  (void)edit_sky_init(&edit_sky, NULL, NULL,
+    NULL, NULL);
 
   Editor tmp;
-  editor_init(&tmp, &edit_sky, (EditorRedrawSelectFn *)NULL);
+  editor_init(&tmp, &edit_sky, NULL);
 
   /* Copy the selected colour bands to the temporary file */
   bool success = true;

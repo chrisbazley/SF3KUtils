@@ -525,7 +525,7 @@ static void claim_caret(EditWin *const edit_win)
 
   if (!edit_win->has_input_focus &&
       !E(entity2_claim(Wimp_MClaimEntity_CaretOrSelection, (int *)NULL,
-                       (Entity2EstimateMethod *)NULL, (Saver2WriteMethod *)NULL,
+                       NULL, NULL,
                        caret_lost, edit_win)))
   {
     edit_win->has_input_focus = true;

@@ -180,7 +180,7 @@ static int make_comp_file(char const *file_name, const void *in_buffer, size_t i
     .in_size = in_size,
     .out_buffer = out_buffer,
     .out_size = sizeof out_buffer,
-    .prog_cb = (GKeyProgressFn *)NULL,
+    .prog_cb = NULL,
     .cb_arg = &(int){0}, // unused
   };
 
@@ -273,7 +273,7 @@ static void load_comp_file(char const *file_name, void *out_buffer, size_t out_s
     .in_size = 0,
     .out_buffer = out_buffer,
     .out_size = out_size,
-    .prog_cb = (GKeyProgressFn *)NULL,
+    .prog_cb = NULL,
     .cb_arg = &(int){0}, // unused
 };
 

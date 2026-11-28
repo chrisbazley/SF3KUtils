@@ -161,7 +161,7 @@ static int get_size(SaveSprites *const savefile_data, ConverterFn *const fn)
 
 static _Optional ConverterFn *pick_converter(SaveSprites *const savefile_data, int const radio_button)
 {
-  _Optional ConverterFn *fn = (ConverterFn *)NULL;
+  _Optional ConverterFn *fn = NULL;
 
   assert(savefile_data);
   DEBUGF("Input filetype is 0x%x, output component ID is 0x%x\n",

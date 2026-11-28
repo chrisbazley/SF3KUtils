@@ -188,7 +188,7 @@ static int make_sky_file(char const *file_name, uint8_t (*compute_colour)(int ba
     .in_size = sizeof in_buffer,
     .out_buffer = out_buffer,
     .out_size = sizeof out_buffer,
-    .prog_cb = (GKeyProgressFn *)NULL,
+    .prog_cb = NULL,
     .cb_arg = &(int){0}, // unused
   };
 
@@ -258,7 +258,7 @@ static void check_sky_file(char const *file_name,
     .in_size = 0,
     .out_buffer = &out_buffer,
     .out_size = sizeof(out_buffer),
-    .prog_cb = (GKeyProgressFn *)NULL,
+    .prog_cb = NULL,
     .cb_arg = &(int){0}, // unused
   };
 

@@ -108,7 +108,7 @@ _Optional FNCSaveBox *FNCSaveBox_initialise(FNCSaveBox *const savebox,
          msgs_lookup_subn(menu_token, 1, pathtail(input_path, PathElements)),
          "" /* obsolete */)))
   {
-    if (!userdata_add_to_list(&savebox->super, (UserDataIsSafeFn *)NULL, destroy_item,
+    if (!userdata_add_to_list(&savebox->super, NULL, destroy_item,
         data_saved ? input_path : ""))
     {
       RPT_ERR("NoMem");

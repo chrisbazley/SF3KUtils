@@ -785,9 +785,9 @@ static int mouse_click(int const event_code, WimpPollBlock *const event,
       /* Notify the current owner of the caret/selection that we have claimed
          it (e.g. the editing window will redraw its selection in grey) */
       ON_ERR_RPT(entity2_claim(Wimp_MClaimEntity_CaretOrSelection,
-                               NULL, (Entity2EstimateMethod *)NULL,
-                               (Saver2WriteMethod *)NULL,
-                               (Entity2LostMethod *)NULL, handle));
+                               NULL, NULL,
+                               NULL,
+                               NULL, handle));
     }
   }
 
@@ -1541,9 +1541,9 @@ void Preview_show(PreviewData *const preview_data, ObjectId parent_id)
   /* Notify the current owner of the caret/selection that we have claimed it
      (e.g. the editing window will redraw its selection in grey) */
   ON_ERR_RPT_RTN(entity2_claim(Wimp_MClaimEntity_CaretOrSelection,
-                               NULL, (Entity2EstimateMethod *)NULL,
-                               (Saver2WriteMethod *)NULL,
-                               (Entity2LostMethod *)NULL, preview_data));
+                               NULL, NULL,
+                               NULL,
+                               NULL, preview_data));
 
   /* Render sky preview */
   Preview_update(preview_data);

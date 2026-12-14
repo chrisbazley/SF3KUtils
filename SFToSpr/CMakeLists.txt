@@ -3,6 +3,19 @@ project(SFToSpr C)
 
 include(FetchContent)
 
+set(SOURCES
+    SFTInit.c SaveSky.c SFgfxconv.c Utils.c SaveDir.c Scan.c SFTIconbar.c SFTMenu.c
+    SaveSprites.c PreQuit.c SavePlanets.c SaveMapTiles.c SFTSaveBox.c
+    QuickView.c ParseArgs.c
+)
+
+if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
+    # Exclude sources that need hosted I/O or do not yet compile on SDCC.
+    sf3k_add_sdcc_compile_check(SFToSprGUI ${SOURCES}
+        EXCLUDE SFTInit.c SFgfxconv.c Utils.c Scan.c PreQuit.c QuickView.c ParseArgs.c)
+    return()
+endif()
+
 FetchContent_Declare(strb GIT_REPOSITORY https://github.com/chrisbazley/strb_t.git
     GIT_TAG main)
 
@@ -53,12 +66,6 @@ if(ENABLE_CLANG_TIDY)
     set(CMAKE_C_CLANG_TIDY "${CLANG_TIDY_ARGS}")
     message(STATUS "Clang-Tidy Static Analyzer enabled automatically.")
 endif()
-
-set(SOURCES
-    SFTInit.c SaveSky.c SFgfxconv.c Utils.c SaveDir.c Scan.c SFTIconbar.c SFTMenu.c
-    SaveSprites.c PreQuit.c SavePlanets.c SaveMapTiles.c SFTSaveBox.c
-    QuickView.c ParseArgs.c
-)
 
 file(GLOB PRIVATE_HEADERS "*.h")
 

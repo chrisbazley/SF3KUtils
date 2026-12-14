@@ -5,21 +5,25 @@ option(PER_VIEW_SELECT "Keep a separate selection in each editing window" ON)
 
 include(FetchContent)
 
+set(SOURCES
+    Picker.c SkyIO.c EditWin.c SFSInit.c ParseArgs.c SFSIconbar.c Utils.c
+    SFSSaveBox.c DCS_dialogue.c SFSFileInfo.c Menus.c Layout.c
+    Sky.c Editor.c Export.c Interpolate.c Insert.c PreQuit.c Preview.c
+    PrevUMenu.c SavePrev.c ScalePrev.c Goto.c OptsMenu.c
+)
+
 if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
-    FetchContent_Declare(SF3K GIT_REPOSITORY https://github.com/chrisbazley/SF3KLib.git
-        GIT_TAG main SOURCE_SUBDIR unused-on-z80)
-    FetchContent_MakeAvailable(SF3K)
-    FetchContent_GetProperties(CBUtil)
+    FetchContent_GetProperties(SF3K)
     FetchContent_GetProperties(CBDebug)
 
     add_library(SFSkyEdit STATIC Sky.c)
     target_link_libraries(SFSkyEdit PUBLIC Stream CBUtil)
     target_include_directories(SFSkyEdit PUBLIC "${sf3k_SOURCE_DIR}" "${cbdebug_SOURCE_DIR}")
-    target_compile_options(SFSkyEdit PUBLIC
-        "-Wp-include,${cbdebug_SOURCE_DIR}/Debug.h"
-        "-Wp-include,${cbutil_SOURCE_DIR}/tests/sdcc/compat.h"
-        "SHELL:--disable-warning 126")
+    sf3k_use_sdcc_assert(SFSkyEdit PUBLIC)
     add_subdirectory(tests)
+    # Exclude sources that need hosted I/O or do not yet compile on SDCC.
+    sf3k_add_sdcc_compile_check(SFSkyEditGUI ${SOURCES}
+        EXCLUDE SkyIO.c SFSInit.c Sky.c Editor.c Interpolate.c Insert.c PreQuit.c Preview.c SavePrev.c)
     return()
 endif()
 
@@ -73,13 +77,6 @@ if(ENABLE_CLANG_TIDY)
     set(CMAKE_C_CLANG_TIDY "${CLANG_TIDY_ARGS}")
     message(STATUS "Clang-Tidy Static Analyzer enabled automatically.")
 endif()
-
-set(SOURCES
-    Picker.c SkyIO.c EditWin.c SFSInit.c ParseArgs.c SFSIconbar.c Utils.c
-    SFSSaveBox.c DCS_dialogue.c SFSFileInfo.c Menus.c Layout.c
-    Sky.c Editor.c Export.c Interpolate.c Insert.c PreQuit.c Preview.c
-    PrevUMenu.c SavePrev.c ScalePrev.c Goto.c OptsMenu.c
-)
 
 file(GLOB PRIVATE_HEADERS "*.h")
 

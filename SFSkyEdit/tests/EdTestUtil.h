@@ -42,6 +42,9 @@ void redraw_stars_height_cb(EditSky *const edit_sky);
 void check_redraw_stars_height(int const n, EditSky *const edit_sky);
 SkyColour int_to_colour(int const n);
 void set_plain_blocks(EditSky *const edit_sky, Editor *const editor);
+void get_all(Editor *const editor, SkyColour (* const dst)[NColourBands]);
+void check_plain_blocks(Editor *const editor,
+  int const del, int const dsize, int const ins, int const isize);
 void check_redraw_smooth(EditSky *const edit_sky, int const cpos, int const send);
 
 void run_editor_tests(EditorTest const *tests, size_t num_tests);

@@ -4,13 +4,17 @@
  *  Copyright (C) 2020 Christopher Bazley
  */
 
+/* History:
+  CJB: 14-Dec-26: Use the portable macro header for non-RISC OS builds.
+*/
+
 #include <stdbool.h>
 #include "stdlib.h"
 #include <string.h>
 #include <assert.h>
 
 #include "Debug.h"
-#include "Macros.h"
+#include "MacroUtils.h"
 #include "Reader.h"
 #include "PalEntry.h"
 #include "LinkedList.h"

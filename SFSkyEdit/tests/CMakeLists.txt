@@ -1,3 +1,8 @@
+if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
+    sf3k_add_sdcc_test(SFSkyTests Sky_tests SFSkyEdit SkyTest.c)
+    return()
+endif()
+
 set(CORESOURCES
     SkyTest.c
     EditorTest.c

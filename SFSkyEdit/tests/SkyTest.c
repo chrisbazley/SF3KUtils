@@ -17,14 +17,21 @@
  *  Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+/* History:
+  CJB: 14-Dec-26: Use the portable array-size header and size the test
+                  buffer for one byte more than a complete sky file.
+                  Check the full 32-bit values in invalid sky headers.
+*/
+
 #undef NDEBUG
 
 /* ANSI library files */
 #include <stdio.h>
+#include <stdint.h>
 #include <string.h>
 
 /* My library files */
-#include "Macros.h"
+#include "MacroUtils.h"
 #include "Debug.h"
 #include "WriterMem.h"
 #include "ReaderMem.h"
@@ -53,7 +60,7 @@ enum
   ColourStart = 3,
   ColourEnd = 60,
   Colour = 76,
-  FileSize = 4096,
+  FileSize = 2 * sizeof(int32_t) + SFSky_Width * SFSky_Height + 1,
   Marker = 0x43
 };
 
@@ -217,6 +224,32 @@ static void test7(void)
   reader_destroy(&reader);
 }
 
+static void test8(void)
+{
+  /* Reject a render offset of 65536, which would truncate to zero. */
+  static unsigned char const header[] = {0, 0, 1, 0, 0, 0, 0, 0};
+  Sky sky;
+  Reader reader;
+  sky_init(&sky);
+
+  assert(reader_mem_init(&reader, header, sizeof(header)));
+  assert(sky_read_file(&sky, &reader) == SkyState_BadRend);
+  reader_destroy(&reader);
+}
+
+static void test9(void)
+{
+  /* Reject a stars height of -65536, which would truncate to zero. */
+  static unsigned char const header[] = {0, 0, 0, 0, 0, 0, 255, 255};
+  Sky sky;
+  Reader reader;
+  sky_init(&sky);
+
+  assert(reader_mem_init(&reader, header, sizeof(header)));
+  assert(sky_read_file(&sky, &reader) == SkyState_BadStar);
+  reader_destroy(&reader);
+}
+
 void Sky_tests(void)
 {
   static const struct
@@ -233,6 +266,8 @@ void Sky_tests(void)
     { "Read/write", test5 },
     { "Read empty", test6 },
     { "Read overlong", test7 },
+    { "Reject render offset above 16-bit range", test8 },
+    { "Reject stars height below 16-bit range", test9 },
   };
 
   for (size_t count = 0; count < ARRAY_SIZE(unit_tests); ++count)

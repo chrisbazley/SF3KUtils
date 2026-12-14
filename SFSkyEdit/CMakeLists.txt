@@ -5,6 +5,24 @@ option(PER_VIEW_SELECT "Keep a separate selection in each editing window" ON)
 
 include(FetchContent)
 
+if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
+    FetchContent_Declare(SF3K GIT_REPOSITORY https://github.com/chrisbazley/SF3KLib.git
+        GIT_TAG main SOURCE_SUBDIR unused-on-z80)
+    FetchContent_MakeAvailable(SF3K)
+    FetchContent_GetProperties(CBUtil)
+    FetchContent_GetProperties(CBDebug)
+
+    add_library(SFSkyEdit STATIC Sky.c)
+    target_link_libraries(SFSkyEdit PUBLIC Stream CBUtil)
+    target_include_directories(SFSkyEdit PUBLIC "${sf3k_SOURCE_DIR}" "${cbdebug_SOURCE_DIR}")
+    target_compile_options(SFSkyEdit PUBLIC
+        "-Wp-include,${cbdebug_SOURCE_DIR}/Debug.h"
+        "-Wp-include,${cbutil_SOURCE_DIR}/tests/sdcc/compat.h"
+        "SHELL:--disable-warning 126")
+    add_subdirectory(tests)
+    return()
+endif()
+
 FetchContent_Declare(strb GIT_REPOSITORY https://github.com/chrisbazley/strb_t.git
     GIT_TAG main)
 

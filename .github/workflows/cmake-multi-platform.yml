@@ -212,7 +212,7 @@ jobs:
         run: ctest --test-dir build-tcc --no-tests=error --output-on-failure
 
   sdcc:
-    name: SDCC Z80 SFColours colour maps
+    name: SDCC Z80 back-end tests
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:
@@ -234,9 +234,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sfcolours-sdcc-z80
+          name: sf3kutils-sdcc-z80
           path: |
             build-sdcc/SFColours/tests/*-output.log
             build-sdcc/SFColours/tests/*-simulator.log
             build-sdcc/SFColours/tests/*.map
+            build-sdcc/SFSkyEdit/tests/*-output.log
+            build-sdcc/SFSkyEdit/tests/*-simulator.log
+            build-sdcc/SFSkyEdit/tests/*.map
           if-no-files-found: ignore

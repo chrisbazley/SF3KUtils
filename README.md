@@ -14,9 +14,9 @@ or `1`; it defaults to `1` when omitted. CI compiles both modes with GCC
 and the _Optional checker and runs the host core test suites. The RISC OS
 application tests are compiled on hosts but require RISC OS to run.
 
-The main CMake workflow also builds the SFColours colour-map code with SDCC
-and runs its existing tests on Z80 under uCsim. This job does not build the
-RISC OS applications or run the editor suite.
+The main CMake workflow also runs the SFColours colour-map and editor suites
+and the SFSkyEdit sky-file suite with SDCC on Z80 under uCsim. It does not
+build the RISC OS applications or run their tests.
 
 The experimental string-buffer migration also requires
 [strb_t](https://github.com/chrisbazley/strb_t). CMake fetches a pinned revision;

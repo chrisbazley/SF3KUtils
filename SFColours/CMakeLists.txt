@@ -5,6 +5,11 @@ option(PER_VIEW_SELECT "Keep a separate selection in each editing window" ON)
 
 include(FetchContent)
 
+if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
+    include(SDCC.cmake)
+    return()
+endif()
+
 FetchContent_Declare(strb GIT_REPOSITORY https://github.com/chrisbazley/strb_t.git
     GIT_TAG main)
 

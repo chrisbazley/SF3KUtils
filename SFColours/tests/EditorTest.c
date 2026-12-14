@@ -17,6 +17,10 @@
  *  Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+/* History:
+  CJB: 14-Dec-26: Use the portable macro header for non-RISC OS builds.
+*/
+
 #undef NDEBUG
 
 /* ANSI library files */
@@ -25,7 +29,7 @@
 #include <limits.h>
 
 /* My library files */
-#include "Macros.h"
+#include "MacroUtils.h"
 #include "Debug.h"
 #include "PalEntry.h"
 

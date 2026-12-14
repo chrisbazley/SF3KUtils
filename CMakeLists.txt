@@ -40,6 +40,17 @@ endif()
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_XCODE_ATTRIBUTE_RUN_CLANG_STATIC_ANALYZER "YES")
 
+if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
+    # Build only the back ends exercised by the Z80 tests.
+    include(FetchContent)
+    FetchContent_Declare(CBUtil GIT_REPOSITORY https://github.com/chrisbazley/CBUtilLib.git
+        GIT_TAG 58cdace088af964b175174a07443eac3dfa63708)
+    include(cmake/SDCCTests.cmake)
+    add_subdirectory(SFColours)
+    add_subdirectory(SFSkyEdit)
+    return()
+endif()
+
 add_subdirectory(SFToSpr)
 add_subdirectory(SFSkyEdit)
 add_subdirectory(FednetCmp)

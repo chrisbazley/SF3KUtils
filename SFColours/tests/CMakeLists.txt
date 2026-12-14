@@ -3,6 +3,16 @@ set(CORESOURCES
     EditorTest.c
 )
 
+if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
+    sf3k_add_sdcc_test(SFColoursColmapTests Colmap_tests SFColours ColmapTest.c)
+    sf3k_add_sdcc_test(SFColoursEditorTests Editor_tests SFColours EditorTest.c 180)
+    # The test retains hundreds of undo records; use the gap below the simulator port.
+    target_compile_definitions(SFColoursEditorTests PRIVATE
+        CBUTIL_SDCC_HEAP_START=0xc800 CBUTIL_SDCC_HEAP_END=0xdf00)
+    target_link_options(SFColoursEditorTests PRIVATE "SHELL:--data-loc 0xa000")
+    return()
+endif()
+
 file(GLOB PUBLIC_HEADERS "*.h")
 
 add_library(SFColoursCoreTestsLib OBJECT ${CORESOURCES} ${PUBLIC_HEADERS})

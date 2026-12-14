@@ -8,8 +8,13 @@ FetchContent_Declare(CBOS GIT_REPOSITORY https://github.com/chrisbazley/CBOSLib.
     GIT_TAG 873309c04404dcf1b833faaafe6c183e4293b31f SOURCE_SUBDIR unused-on-z80)
 FetchContent_MakeAvailable(Stream CBDebug CBOS)
 
-add_library(SFColours STATIC ColMap.c Editor.c "${cbos_SOURCE_DIR}/PalEntry.c")
-target_link_libraries(SFColours PUBLIC Stream CBUtil)
+add_library(SF3KPalette STATIC "${cbos_SOURCE_DIR}/PalEntry.c")
+target_include_directories(SF3KPalette PUBLIC "${cbos_SOURCE_DIR}")
+target_link_libraries(SF3KPalette PRIVATE CBUtil)
+sf3k_use_sdcc_assert(SF3KPalette PRIVATE)
+
+add_library(SFColours STATIC ColMap.c Editor.c)
+target_link_libraries(SFColours PUBLIC Stream CBUtil SF3KPalette)
 target_include_directories(SFColours PUBLIC "${cbdebug_SOURCE_DIR}" "${cbos_SOURCE_DIR}")
 sf3k_use_sdcc_assert(SFColours PUBLIC)
 

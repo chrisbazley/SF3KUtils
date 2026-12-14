@@ -16,10 +16,11 @@ if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
     FetchContent_GetProperties(SF3K)
     FetchContent_GetProperties(CBDebug)
 
-    add_library(SFSkyEdit STATIC Sky.c)
-    target_link_libraries(SFSkyEdit PUBLIC Stream CBUtil)
+    add_library(SFSkyEdit STATIC Sky.c Editor.c)
+    target_link_libraries(SFSkyEdit PUBLIC Stream CBUtil SF3KPalette)
     target_include_directories(SFSkyEdit PUBLIC "${sf3k_SOURCE_DIR}" "${cbdebug_SOURCE_DIR}")
     sf3k_use_sdcc_assert(SFSkyEdit PUBLIC)
+    target_compile_definitions(SFSkyEdit PRIVATE PER_VIEW_SELECT=$<BOOL:${PER_VIEW_SELECT}>)
     add_subdirectory(tests)
     # Exclude sources that need hosted I/O or do not yet compile on SDCC.
     sf3k_add_sdcc_compile_check(SFSkyEditGUI ${SOURCES}

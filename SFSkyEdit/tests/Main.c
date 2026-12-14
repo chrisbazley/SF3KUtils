@@ -76,6 +76,7 @@ int main(int argc, char *argv[])
   test_groups[] =
   {
     { "Sky", Sky_tests },
+    { "Editor selection", EditorSelection_tests },
     { "Editor", Editor_tests },
 #ifdef ACORN_C
     { "App", App_tests },

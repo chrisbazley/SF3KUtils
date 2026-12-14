@@ -7,6 +7,7 @@
 #define Tests_h
 
 void Sky_tests(void);
+void EditorSelection_tests(void);
 void Editor_tests(void);
 void App_tests(void);
 

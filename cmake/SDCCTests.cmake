@@ -1,0 +1,21 @@
+find_package(Python3 3.8 REQUIRED COMPONENTS Interpreter)
+find_program(UCSIM_Z80_EXECUTABLE NAMES ucsim_z80)
+if(NOT UCSIM_Z80_EXECUTABLE)
+    message(FATAL_ERROR "SDCC tests require ucsim_z80 on PATH")
+endif()
+
+function(sf3k_add_sdcc_test target entry library source)
+    FetchContent_GetProperties(CBUtil)
+    add_executable(${target} "${source}" "${cbutil_SOURCE_DIR}/tests/sdcc/runtime.c")
+    target_compile_definitions(${target} PRIVATE TEST_FUNCTION=${entry})
+    target_link_libraries(${target} PRIVATE ${library})
+    set(timeout 60)
+    if(ARGC GREATER 4)
+        set(timeout "${ARGV4}")
+    endif()
+    math(EXPR ctest_timeout "${timeout} + 5")
+    add_test(NAME ${target}
+        COMMAND "${Python3_EXECUTABLE}" "${cbutil_SOURCE_DIR}/tests/sdcc/run.py"
+            "${UCSIM_Z80_EXECUTABLE}" "$<TARGET_FILE:${target}>" --timeout "${timeout}")
+    set_tests_properties(${target} PROPERTIES TIMEOUT "${ctest_timeout}")
+endfunction()

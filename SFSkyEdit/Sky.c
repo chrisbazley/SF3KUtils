@@ -18,13 +18,16 @@
  *  Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+/* History:
+  CJB: 14-Dec-26: Remove the unused RISC OS macro header.
+*/
+
 /* ISO library files */
 #include <stddef.h>
 #include <assert.h>
 #include <math.h>
 
 /* My library files */
-#include "Macros.h"
 #include "SFFormats.h"
 #include "Debug.h"
 #include "Reader.h"

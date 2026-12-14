@@ -4,19 +4,12 @@ set(CORESOURCES
 )
 
 if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
-    find_package(Python3 3.8 REQUIRED COMPONENTS Interpreter)
-    find_program(UCSIM_Z80_EXECUTABLE NAMES ucsim_z80)
-    if(NOT UCSIM_Z80_EXECUTABLE)
-        message(FATAL_ERROR "SDCC tests require ucsim_z80 on PATH")
-    endif()
-
-    add_executable(SFColoursColmapTests ColmapTest.c "${cbutil_SOURCE_DIR}/tests/sdcc/runtime.c")
-    target_compile_definitions(SFColoursColmapTests PRIVATE TEST_FUNCTION=Colmap_tests)
-    target_link_libraries(SFColoursColmapTests PRIVATE SFColours)
-    add_test(NAME SFColoursColmapTests
-        COMMAND "${Python3_EXECUTABLE}" "${cbutil_SOURCE_DIR}/tests/sdcc/run.py"
-            "${UCSIM_Z80_EXECUTABLE}" "$<TARGET_FILE:SFColoursColmapTests>")
-    set_tests_properties(SFColoursColmapTests PROPERTIES TIMEOUT 65)
+    sf3k_add_sdcc_test(SFColoursColmapTests Colmap_tests SFColours ColmapTest.c)
+    sf3k_add_sdcc_test(SFColoursEditorTests Editor_tests SFColours EditorTest.c 180)
+    # The test retains hundreds of undo records; use the gap below the simulator port.
+    target_compile_definitions(SFColoursEditorTests PRIVATE
+        CBUTIL_SDCC_HEAP_START=0xc800 CBUTIL_SDCC_HEAP_END=0xdf00)
+    target_link_options(SFColoursEditorTests PRIVATE "SHELL:--data-loc 0xa000")
     return()
 endif()
 

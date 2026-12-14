@@ -1,2 +1,2 @@
 # Project:   SFSkyEditTests
-ObjectList = Main AppTest EditorTest SelectTest EdTestUtil SkyTest
+ObjectList = Main AppTest EditorTest SelectTest SkySettingsTest EdTestUtil SkyTest

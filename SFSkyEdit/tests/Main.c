@@ -78,6 +78,7 @@ int main(int argc, char *argv[])
     { "Sky", Sky_tests },
     { "Editor selection", EditorSelection_tests },
     { "Editor", Editor_tests },
+    { "Sky settings", SkySettings_tests },
 #ifdef ACORN_C
     { "App", App_tests },
 #endif

@@ -210,6 +210,43 @@ void set_plain_blocks(EditSky *const edit_sky, Editor *const editor)
   }
 }
 
+void get_all(Editor *const editor, SkyColour (* const dst)[NColourBands])
+{
+  Sky *const sky = editor_get_sky(editor);
+  for (int pos = 0; pos < NColourBands; ++pos) {
+    (*dst)[pos] = sky_get_colour(sky, pos);
+  }
+}
+
+void check_plain_blocks(Editor *const editor,
+  int const del, int const dsize, int const ins, int const isize)
+{
+  SkyColour dst[NColourBands];
+  get_all(editor, &dst);
+
+  for (int i = 0; i < NBlocks * BlockSize && i < NColourBands; ++i)
+  {
+    if (i == del && dsize > 0) {
+      DEBUGF("Skip %d deleted colours at %d\n", dsize, i);
+      i += dsize - 1;
+      continue;
+    }
+    int adj = i;
+    if (i >= del)
+    {
+      adj -= dsize; /* skip the deleted colours */
+    }
+    if (i >= ins)
+    {
+      adj += isize; /* skip the inserted colours */
+      if (adj >= NColourBands) break;
+    }
+    int const expect = (i / BlockSize) * BlockColourGap;
+    DEBUGF("%d (%d): %d (expect %d)\n", adj, i, dst[adj], expect);
+    assert(dst[adj] == expect);
+  }
+}
+
 void check_redraw_smooth(EditSky *const edit_sky, int const cpos, int const send)
 {
   assert(bands_count == NSmoothBlocks - 1);

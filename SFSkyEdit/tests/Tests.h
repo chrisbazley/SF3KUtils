@@ -8,6 +8,7 @@
 
 void Sky_tests(void);
 void EditorSelection_tests(void);
+void SkySettings_tests(void);
 void Editor_tests(void);
 void App_tests(void);
 

@@ -4,10 +4,15 @@
  *  Copyright (C) 2019 Christopher Bazley
  */
 
+/* History:
+  CJB: 14-Dec-26: Store sky header fields in their 32-bit file types.
+*/
+
 #ifndef SFSky_h
 #define SFSky_h
 
 #include <stdbool.h>
+#include <stdint.h>
 
 #include "Reader.h"
 #include "Writer.h"
@@ -26,8 +31,8 @@ enum
 typedef unsigned char SkyColour;
 
 typedef struct {
-  int render_offset;
-  int stars_height;
+  int32_t render_offset;
+  int32_t stars_height;
   SkyColour bands[NColourBands];
 } Sky;
 

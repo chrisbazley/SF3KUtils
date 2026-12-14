@@ -40,6 +40,12 @@ endif()
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_XCODE_ATTRIBUTE_RUN_CLANG_STATIC_ANALYZER "YES")
 
+if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
+    # The Z80 build runs the portable SFColours core, not the RISC OS applications.
+    add_subdirectory(SFColours)
+    return()
+endif()
+
 add_subdirectory(SFToSpr)
 add_subdirectory(SFSkyEdit)
 add_subdirectory(FednetCmp)

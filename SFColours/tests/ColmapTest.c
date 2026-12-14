@@ -17,6 +17,11 @@
  *  Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+/* History:
+  CJB: 14-Dec-26: Use the portable array-size header and test an overlong
+                  colour map with one extra byte for SDCC/Z80.
+*/
+
 #undef NDEBUG
 
 /* ANSI library files */
@@ -24,7 +29,7 @@
 #include <string.h>
 
 /* My library files */
-#include "Macros.h"
+#include "MacroUtils.h"
 #include "Debug.h"
 #include "WriterMem.h"
 #include "ReaderMem.h"
@@ -49,7 +54,7 @@ enum
   NumColours = MaxColour + 1,
   ColourStart = 3,
   ColourEnd = 60,
-  FileSize = 4096,
+  FileSize = ColMap_MaxSize + 1, /* One byte more than the longest valid map. */
 };
 
 static void test1(void)

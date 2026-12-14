@@ -219,7 +219,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: chrisbazley/strb_t/.github/actions/setup-sdcc@69038d6d0b36c71e002111fc95a8b3ccf9bced9b # r17429 snapshot
 
-      - name: Configure, build and test
+      - name: Compile GUI sources and run Z80 tests
         env:
           CFLAGS: -mz80 --std-c99 --strictaliasing --enable-warning 378
         run: |

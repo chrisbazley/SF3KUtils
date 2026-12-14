@@ -19,3 +19,42 @@ function(sf3k_add_sdcc_test target entry library source)
             "${UCSIM_Z80_EXECUTABLE}" "$<TARGET_FILE:${target}>" --timeout "${timeout}")
     set_tests_properties(${target} PROPERTIES TIMEOUT "${ctest_timeout}")
 endfunction()
+
+# Load Debug.h before applying the shared Z80 assertion override.
+function(sf3k_use_sdcc_assert target visibility)
+    FetchContent_GetProperties(CBDebug)
+    FetchContent_GetProperties(CBUtil)
+    target_compile_options(${target} ${visibility}
+        "-Wp-include,${cbdebug_SOURCE_DIR}/Debug.h"
+        "-Wp-include,${cbutil_SOURCE_DIR}/tests/sdcc/compat.h"
+        "SHELL:--disable-warning 126")
+endfunction()
+
+FetchContent_Declare(CB GIT_REPOSITORY https://github.com/chrisbazley/CBLibrary.git
+    GIT_TAG 35aec81e18a0cda776055de5fbab35948cf06bf7 SOURCE_SUBDIR unused-on-z80)
+FetchContent_Declare(CBPseudo GIT_REPOSITORY https://github.com/chrisbazley/CBPseudoLib.git
+    GIT_TAG 00b1e0d4fe7430c827659b4260accfe16aab9b52 SOURCE_SUBDIR unused-on-z80)
+FetchContent_Declare(OptionalAcornC GIT_REPOSITORY https://github.com/chrisbazley/OptionalAcornC.git
+    GIT_TAG main)
+FetchContent_Declare(SF3K GIT_REPOSITORY https://github.com/chrisbazley/SF3KLib.git
+    GIT_TAG main SOURCE_SUBDIR unused-on-z80)
+FetchContent_MakeAvailable(CB CBPseudo OptionalAcornC SF3K)
+
+# Compile real application sources with the same headers as the host builds.
+# No RISC OS libraries are needed at link time because these are object targets.
+function(sf3k_add_sdcc_compile_check target)
+    cmake_parse_arguments(CHECK "" "" "EXCLUDE" ${ARGN})
+    set(sources ${CHECK_UNPARSED_ARGUMENTS})
+    list(REMOVE_ITEM sources ${CHECK_EXCLUDE})
+
+    FetchContent_GetProperties(CBOS)
+    FetchContent_GetProperties(CBDebug)
+
+    add_library(${target} OBJECT ${sources})
+    target_link_libraries(${target} PRIVATE Stream CBUtil OptionalAcornC)
+    target_include_directories(${target} PRIVATE
+        "${cb_SOURCE_DIR}" "${cbpseudo_SOURCE_DIR}" "${sf3k_SOURCE_DIR}"
+        "${cbos_SOURCE_DIR}" "${cbdebug_SOURCE_DIR}")
+    sf3k_use_sdcc_assert(${target} PRIVATE)
+    target_compile_definitions(${target} PRIVATE PER_VIEW_SELECT=$<BOOL:${PER_VIEW_SELECT}>)
+endfunction()

@@ -5,8 +5,17 @@ option(PER_VIEW_SELECT "Keep a separate selection in each editing window" ON)
 
 include(FetchContent)
 
+set(SOURCES
+    Picker.c ColsIO.c ExpColFile.c ColMap.c Editor.c EditWin.c SFCInit.c
+             SFCIconbar.c Utils.c SFCSaveBox.c DCS_dialogue.c SFCFileInfo.c
+             Menus.c PreQuit.c
+)
+
 if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
     include(SDCC.cmake)
+    # Exclude sources that need hosted I/O or do not yet compile on SDCC.
+    sf3k_add_sdcc_compile_check(SFColoursGUI ${SOURCES}
+        EXCLUDE ColsIO.c EditWin.c SFCInit.c PreQuit.c ColMap.c Editor.c)
     return()
 endif()
 
@@ -60,12 +69,6 @@ if(ENABLE_CLANG_TIDY)
     set(CMAKE_C_CLANG_TIDY "${CLANG_TIDY_ARGS}")
     message(STATUS "Clang-Tidy Static Analyzer enabled automatically.")
 endif()
-
-set(SOURCES
-    Picker.c ColsIO.c ExpColFile.c ColMap.c Editor.c EditWin.c SFCInit.c
-             SFCIconbar.c Utils.c SFCSaveBox.c DCS_dialogue.c SFCFileInfo.c
-             Menus.c PreQuit.c
-)
 
 file(GLOB PRIVATE_HEADERS "*.h")
 

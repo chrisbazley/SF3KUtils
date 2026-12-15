@@ -111,6 +111,61 @@ static void test_unrecognised_sprite(void)
   reader_destroy(&reader);
 }
 
+static void test_unknown_sprite_extension(void)
+{
+  /* An unrecognised extension must not prevent scanning. */
+  uint8_t extension[32], area[64];
+  Writer writer;
+  assert(writer_mem_init(&writer, extension, sizeof(extension)));
+  assert(writer_fwrite("????", 4, 1, &writer) == 1);
+  long int extension_size = finish_writer(&writer);
+  long int area_size = make_sprite_area(area, sizeof(area), 0,
+                                        16 + (int32_t)extension_size, 16 + (int32_t)extension_size,
+                                        extension, (size_t)extension_size);
+  check_scan_error(area, (size_t)area_size, SFError_OK);
+}
+
+static void test_repair_sky_extension(void)
+{
+  /* Out-of-range settings in a known extension are repaired. */
+  uint8_t extension[32], area[64];
+  Writer writer;
+  assert(writer_mem_init(&writer, extension, sizeof(extension)));
+  assert(writer_fwrite("HEIG", 4, 1, &writer) == 1);
+  assert(writer_fwrite_int32(-1, &writer));
+  assert(writer_fwrite_int32(2049, &writer));
+  long int const extension_size = finish_writer(&writer);
+  long int const area_size = make_sprite_area(area, sizeof(area), 0,
+                                              16 + (int32_t)extension_size, 16 + (int32_t)extension_size,
+                                              extension, (size_t)extension_size);
+  Reader reader;
+  ScanSpritesContext context;
+  memset(&context, 0xa5, sizeof(context));
+  assert(reader_mem_init(&reader, area, (size_t)area_size));
+  assert(scan_sprite_file(&reader, &context) == SFError_OK);
+  assert(context.sky.got_hdr);
+  assert(context.sky.fixed_render);
+  assert(context.sky.fixed_stars);
+  assert(context.sky.hdr.render_offset == 0);
+  assert(context.sky.hdr.min_stars_height == 2048);
+  reader_destroy(&reader);
+}
+
+static void test_negative_planet_extension_count(void)
+{
+  /* A known planet extension with a negative count is rejected. */
+  uint8_t extension[32], area[64];
+  Writer writer;
+  assert(writer_mem_init(&writer, extension, sizeof(extension)));
+  assert(writer_fwrite("OFFS", 4, 1, &writer) == 1);
+  assert(writer_fwrite_int32(-1, &writer));
+  long int const extension_size = finish_writer(&writer);
+  long int const area_size = make_sprite_area(area, sizeof(area), 0,
+                                              16 + (int32_t)extension_size, 16 + (int32_t)extension_size,
+                                              extension, (size_t)extension_size);
+  check_scan_error(area, (size_t)area_size, SFError_BadNumGFX);
+}
+
 void SpriteScan_tests(void)
 {
   static const struct
@@ -126,6 +181,10 @@ void SpriteScan_tests(void)
     { "Reject truncated sprite area fields", test_truncated_sprite_area_fields },
     { "Scan an empty sprite area", test_empty_sprite_area },
     { "Record an unrecognised sprite", test_unrecognised_sprite },
+    { "Ignore an unknown sprite extension", test_unknown_sprite_extension },
+    { "Repair a sky sprite extension", test_repair_sky_extension },
+    { "Reject a negative planet extension count",
+      test_negative_planet_extension_count },
   };
 
   for (size_t count = 0; count < ARRAY_SIZE(unit_tests); ++count)

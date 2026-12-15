@@ -55,6 +55,11 @@ void pal_init(PaletteEntry (*const pal)[NumColours])
   }
 }
 
+SkyColour get_valid_colour(int const n)
+{
+  return int_to_colour(Colour + n);
+}
+
 SkyColour get_plain_colour(int const n)
 {
   NOT_USED(n);

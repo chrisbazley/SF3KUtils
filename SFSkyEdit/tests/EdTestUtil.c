@@ -265,6 +265,30 @@ void check_redraw_smooth(EditSky *const edit_sky, int const cpos, int const send
   assert(max == send - 1);
 }
 
+void check_nop(Editor *const editor, PaletteEntry const *const palette, int const cpos)
+{
+  check_caret(editor, cpos);
+  check_plain_blocks(editor, -1, 0, -1, 0);
+
+  assert(editor_can_undo(editor));
+  assert(!editor_undo(editor));
+
+  check_caret(editor, cpos);
+  check_plain_blocks(editor, -1, 0, -1, 0);
+
+  assert(editor_can_redo(editor));
+  assert(!editor_redo(editor, palette));
+  assert(editor_can_undo(editor));
+
+  assert(select_count == 0);
+  assert(bands_count == 0);
+  assert(render_offset_count == 0);
+  assert(stars_height_count == 0);
+
+  check_caret(editor, cpos);
+  check_plain_blocks(editor, -1, 0, -1, 0);
+}
+
 void run_editor_tests(EditorTest const *tests, size_t num_tests)
 {
   for (size_t count = 0; count < num_tests; ++count)

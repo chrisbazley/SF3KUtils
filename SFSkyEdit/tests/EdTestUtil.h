@@ -47,6 +47,8 @@ void check_plain_blocks(Editor *const editor,
   int const del, int const dsize, int const ins, int const isize);
 void check_redraw_smooth(EditSky *const edit_sky, int const cpos, int const send);
 
+void check_nop(Editor *const editor, PaletteEntry const *const palette, int const cpos);
+
 void run_editor_tests(EditorTest const *tests, size_t num_tests);
 
 #endif /* EdTestUtil_h */

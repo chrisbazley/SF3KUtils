@@ -217,7 +217,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: chrisbazley/strb_t/.github/actions/setup-sdcc@69038d6d0b36c71e002111fc95a8b3ccf9bced9b # r17429 snapshot
+      - uses: chrisbazley/strb_t/.github/actions/setup-sdcc@432ddee68dc17eee97da6066255a19c85ad04736 # r17461 snapshot
 
       - name: Compile GUI sources and run Z80 tests
         env:

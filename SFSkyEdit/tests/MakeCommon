@@ -1,2 +1,2 @@
 # Project:   SFSkyEditTests
-ObjectList = Main AppTest EditorTest SelectTest SkySettingsTest DeleteTest BandEditTest PlainInsertTest GradientInsertTest SkyInsertTest BandTestUtil EdTestUtil SkyTest
+ObjectList = Main AppTest TransferTest SelectTest SkySettingsTest DeleteTest BandEditTest PlainInsertTest GradientInsertTest SkyInsertTest ArrayInsertTest BandTestUtil EdTestUtil SkyTest

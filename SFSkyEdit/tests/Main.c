@@ -81,7 +81,8 @@ int main(int argc, char *argv[])
     { "Insert plain colours", PlainInsert_tests },
     { "Insert gradients", GradientInsert_tests },
     { "Insert skies", SkyInsert_tests },
-    { "Editor", Editor_tests },
+    { "Insert colour arrays", ArrayInsert_tests },
+    { "Copy and move colours", Transfer_tests },
     { "Sky settings", SkySettings_tests },
     { "Delete colours", Delete_tests },
 #ifdef ACORN_C

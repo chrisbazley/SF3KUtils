@@ -7,12 +7,16 @@ if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
     sf3k_add_sdcc_test(SFSkyPlainInsertTests PlainInsert_tests SFSkyEdit PlainInsertTest.c)
     sf3k_add_sdcc_test(SFSkyGradientInsertTests GradientInsert_tests SFSkyEdit GradientInsertTest.c)
     sf3k_add_sdcc_test(SFSkyInsertTests SkyInsert_tests SFSkyEdit SkyInsertTest.c)
+    sf3k_add_sdcc_test(SFSkyArrayInsertTests ArrayInsert_tests SFSkyEdit ArrayInsertTest.c)
+    sf3k_add_sdcc_test(SFSkyTransferTests Transfer_tests SFSkyEdit TransferTest.c)
+    target_sources(SFSkyTransferTests PRIVATE BandTestUtil.c)
+    target_sources(SFSkyArrayInsertTests PRIVATE BandTestUtil.c)
     target_sources(SFSkyInsertTests PRIVATE BandTestUtil.c)
     target_sources(SFSkyGradientInsertTests PRIVATE BandTestUtil.c)
     target_sources(SFSkyBandEditTests PRIVATE BandTestUtil.c)
     target_sources(SFSkyPlainInsertTests PRIVATE BandTestUtil.c)
     # Place the callback logs above the simulator port; keep the startup code and heap below it.
-    foreach(suite SFSkyEditorSelectionTests SFSkySettingsTests SFSkyDeleteTests SFSkyBandEditTests SFSkyPlainInsertTests SFSkyGradientInsertTests SFSkyInsertTests)
+    foreach(suite SFSkyEditorSelectionTests SFSkySettingsTests SFSkyDeleteTests SFSkyBandEditTests SFSkyPlainInsertTests SFSkyGradientInsertTests SFSkyInsertTests SFSkyArrayInsertTests SFSkyTransferTests)
         target_sources(${suite} PRIVATE EdTestUtil.c)
         target_compile_definitions(${suite} PRIVATE
             CBUTIL_SDCC_HEAP_START=0xd900 CBUTIL_SDCC_HEAP_END=0xdf00)
@@ -32,9 +36,10 @@ set(CORESOURCES
     PlainInsertTest.c
     GradientInsertTest.c
     SkyInsertTest.c
+    ArrayInsertTest.c
     BandTestUtil.c
     EdTestUtil.c
-    EditorTest.c
+    TransferTest.c
 )
 
 file(GLOB PUBLIC_HEADERS "*.h")

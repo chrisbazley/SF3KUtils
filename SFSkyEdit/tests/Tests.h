@@ -14,7 +14,8 @@ void BandEdit_tests(void);
 void PlainInsert_tests(void);
 void GradientInsert_tests(void);
 void SkyInsert_tests(void);
-void Editor_tests(void);
+void ArrayInsert_tests(void);
+void Transfer_tests(void);
 void App_tests(void);
 
 #ifdef FORTIFY

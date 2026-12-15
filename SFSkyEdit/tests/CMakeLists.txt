@@ -2,8 +2,9 @@ if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
     sf3k_add_sdcc_test(SFSkyTests Sky_tests SFSkyEdit SkyTest.c)
     sf3k_add_sdcc_test(SFSkyEditorSelectionTests EditorSelection_tests SFSkyEdit SelectTest.c)
     sf3k_add_sdcc_test(SFSkySettingsTests SkySettings_tests SFSkyEdit SkySettingsTest.c)
+    sf3k_add_sdcc_test(SFSkyDeleteTests Delete_tests SFSkyEdit DeleteTest.c)
     # Place the callback logs above the simulator port; keep the startup code and heap below it.
-    foreach(suite SFSkyEditorSelectionTests SFSkySettingsTests)
+    foreach(suite SFSkyEditorSelectionTests SFSkySettingsTests SFSkyDeleteTests)
         target_sources(${suite} PRIVATE EdTestUtil.c)
         target_compile_definitions(${suite} PRIVATE
             CBUTIL_SDCC_HEAP_START=0xd900 CBUTIL_SDCC_HEAP_END=0xdf00)
@@ -18,6 +19,7 @@ set(CORESOURCES
     SkyTest.c
     SelectTest.c
     SkySettingsTest.c
+    DeleteTest.c
     EdTestUtil.c
     EditorTest.c
 )

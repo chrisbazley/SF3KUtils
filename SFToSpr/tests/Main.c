@@ -80,6 +80,8 @@ int main(int argc, char *argv[])
   test_groups[] =
   {
     { "Conv", Conv_tests },
+    { "CSV import", CSVImport_tests },
+    { "Sprite scanning", SpriteScan_tests },
 #ifdef ACORN_C
     { "App", App_tests },
 #endif

@@ -36,12 +36,12 @@
 #include "Debug.h"
 #include "Reader.h"
 #include "Writer.h"
-#include "strb.h"
 #include "SprFormats.h"
 
 /* Local headers */
 #include "Utils.h"
 #include "SFgfxconv.h"
+#include "SFgfxread.h"
 #include "SFError.h"
 
 #ifdef USE_OPTIONAL
@@ -324,7 +324,7 @@ static void write_tiles_anim(MapTilesHeader const *const hdr, Writer *const writ
 
 /* ----------------------------------------------------------------------- */
 
-static SFError read_tiles_hdr(MapTilesHeader *const hdr, Reader *const reader)
+SFError sfgfx_read_tiles_hdr(MapTilesHeader *const hdr, Reader *const reader)
 {
   assert(hdr);
   if (!reader_fread_int32(&hdr->last_tile_num, reader))
@@ -630,7 +630,7 @@ static void write_planets_coords(PlanetsHeader const *const hdr,
 
 /* ----------------------------------------------------------------------- */
 
-static SFError read_planets_hdr(PlanetsHeader *const hdr, Reader *const reader)
+SFError sfgfx_read_planets_hdr(PlanetsHeader *const hdr, Reader *const reader)
 {
   assert(hdr);
   if (!reader_fread_int32(&hdr->last_image_num, reader))
@@ -1114,7 +1114,7 @@ static bool read_sky_offsets(SkyHeader *const hdr, Reader *const reader)
 
 /* ----------------------------------------------------------------------- */
 
-static SFError read_sky_hdr(SkyHeader *const hdr, Reader *const reader)
+SFError sfgfx_read_sky_hdr(SkyHeader *const hdr, Reader *const reader)
 {
   assert(hdr);
   if (!read_sky_offsets(hdr, reader))
@@ -1723,52 +1723,6 @@ int tiles_size(MapTilesHeader const * const hdr)
 
 /* ----------------------------------------------------------------------- */
 
-SFError tiles_to_csv(Reader *const reader, Writer *const writer)
-{
-  MapTilesHeader hdr = {0};
-  SFError err = read_tiles_hdr(&hdr, reader);
-  if (err != SFError_OK)
-  {
-    return err;
-  }
-
-  STRB_DECL_FIXED(line, sizeof("255,255,255,255\n") - 1);
-  if (strb_printf(line, "%d,%d,%d,%d\n",
-                      hdr.splash_anim_1[0],
-                      hdr.splash_anim_1[1],
-                      hdr.splash_anim_1[2],
-                      hdr.splash_anim_1[3]))
-  {
-    abort();
-  }
-  writer_fwrite(strb_cptr(line), strb_len(line), 1, writer);
-
-  if (strb_printf(line, "%d,%d,%d,%d\n",
-                  hdr.splash_anim_2[0],
-                  hdr.splash_anim_2[1],
-                  hdr.splash_anim_2[2],
-                  hdr.splash_anim_2[3]))
-  {
-    abort();
-  }
-  writer_fwrite(strb_cptr(line), strb_len(line), 1, writer);
-
-  if (strb_printf(line, "%d,%d,%d,%d\n",
-                  hdr.splash_2_triggers[0],
-                  hdr.splash_2_triggers[1],
-                  hdr.splash_2_triggers[2],
-                  hdr.splash_2_triggers[3]))
-  {
-    abort();
-  }
-
-  writer_fwrite(strb_cptr(line), strb_len(line), 1, writer);
-
-  return err;
-}
-
-/* ----------------------------------------------------------------------- */
-
 SFError tiles_to_sprites_init(TilesToSpritesIter *const iter,
   Reader *const reader, Writer *const writer)
 {
@@ -1779,7 +1733,7 @@ SFError tiles_to_sprites_init(TilesToSpritesIter *const iter,
     .convert = tiles_to_sprites_conv,
   };
   MapTilesHeader hdr = {0};
-  SFError err = read_tiles_hdr(&hdr, reader);
+  SFError err = sfgfx_read_tiles_hdr(&hdr, reader);
   if (err == SFError_OK)
   {
     iter->super.count = hdr.last_tile_num + 1;
@@ -1820,7 +1774,7 @@ SFError tiles_to_sprites_ext_init(TilesToSpritesIter *const iter,
   };
   SFError err = SFError_OK;
   MapTilesHeader hdr = {0};
-  err = read_tiles_hdr(&hdr, reader);
+  err = sfgfx_read_tiles_hdr(&hdr, reader);
   if (err == SFError_OK)
   {
     iter->super.count = hdr.last_tile_num + 1;
@@ -1959,32 +1913,6 @@ int planets_size(PlanetsHeader const * const hdr)
 
 /* ----------------------------------------------------------------------- */
 
-SFError planets_to_csv(Reader *const reader, Writer *const writer)
-{
-  PlanetsHeader hdr = {0};
-  SFError err = read_planets_hdr(&hdr, reader);
-  if (err != SFError_OK)
-  {
-    return err;
-  }
-
-  for (int32_t planet = 0; planet <= hdr.last_image_num && !writer_ferror(writer); planet++)
-  {
-    STRB_DECL_FIXED(line, sizeof("-2147483648,-2147483648\n") - 1);
-    if (strb_printf(line, "%d,%d\n",
-                    hdr.paint_coords[planet].x_offset,
-                    hdr.paint_coords[planet].y_offset))
-    {
-      abort();
-    }
-    writer_fwrite(strb_cptr(line), strb_len(line), 1, writer);
-  }
-
-  return err;
-}
-
-/* ----------------------------------------------------------------------- */
-
 SFError planets_to_sprites_init(PlanetsToSpritesIter *const iter,
   Reader *const reader, Writer *const writer)
 {
@@ -1994,7 +1922,7 @@ SFError planets_to_sprites_init(PlanetsToSpritesIter *const iter,
     .writer = writer,
     .convert = planets_to_sprites_conv,
   };
-  SFError err = read_planets_hdr(&iter->hdr, reader);
+  SFError err = sfgfx_read_planets_hdr(&iter->hdr, reader);
   if (err == SFError_OK)
   {
     iter->super.count = iter->hdr.last_image_num + 1;
@@ -2033,7 +1961,7 @@ SFError planets_to_sprites_ext_init(PlanetsToSpritesIter *const iter,
     .writer = writer,
     .convert = planets_to_sprites_conv,
   };
-  SFError err = read_planets_hdr(&iter->hdr, reader);
+  SFError err = sfgfx_read_planets_hdr(&iter->hdr, reader);
   if (err == SFError_OK)
   {
     iter->super.count = iter->hdr.last_image_num + 1;
@@ -2165,29 +2093,6 @@ int sky_size(void)
 
 /* ----------------------------------------------------------------------- */
 
-SFError sky_to_csv(Reader *const reader, Writer *const writer)
-{
-  SkyHeader hdr = {0};
-  SFError err = read_sky_hdr(&hdr, reader);
-  if (err != SFError_OK)
-  {
-    return err;
-  }
-
-  STRB_DECL_FIXED(line, sizeof("-2147483648,-2147483648\n") - 1);
-  if (strb_printf(line, "%d,%d\n",
-                        hdr.render_offset,
-                        hdr.min_stars_height))
-  {
-    abort();
-  }
-  writer_fwrite(strb_cptr(line), strb_len(line), 1, writer);
-
-  return err;
-}
-
-/* ----------------------------------------------------------------------- */
-
 SFError sky_to_sprites_init(SkyToSpritesIter *const iter,
   Reader *const reader, Writer *const writer)
 {
@@ -2198,7 +2103,7 @@ SFError sky_to_sprites_init(SkyToSpritesIter *const iter,
     .convert = sky_to_sprites_conv,
   };
   SkyHeader hdr = {0};
-  SFError err = read_sky_hdr(&hdr, reader);
+  SFError err = sfgfx_read_sky_hdr(&hdr, reader);
   if (err == SFError_OK)
   {
     iter->super.count = SkySprCount;
@@ -2219,7 +2124,7 @@ SFError sky_to_sprites_ext_init(SkyToSpritesIter *const iter,
     .convert = sky_to_sprites_conv,
   };
   SkyHeader hdr = {0};
-  SFError err = read_sky_hdr(&hdr, reader);
+  SFError err = sfgfx_read_sky_hdr(&hdr, reader);
   if (err == SFError_OK)
   {
     iter->super.count = SkySprCount;

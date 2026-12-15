@@ -15,6 +15,7 @@
 #include "WriterMem.h"
 
 #include "Tests.h"
+#include "ConvTestUtil.h"
 #include "../SFgfxconv.h"
 
 #ifdef USE_OPTIONAL
@@ -42,14 +43,6 @@ static char const SkyCSV[] = "73,-41\n",
                   TilesCSV[] = "0,1,2,1\n2,1,0,2\n3,9,27,81\n",
                   PlanetsCSV[] = "-12,-31\n-27,-6\n";
 
-static long int finish_writer(Writer *const writer)
-{
-  assert(!writer_ferror(writer));
-  long int const len = writer_destroy(writer);
-  assert(len >= 0);
-  return len;
-}
-
 static void check_bytes(void const *const expected, size_t const expected_size,
                         void const *const actual, size_t const actual_size)
 {
@@ -69,82 +62,6 @@ static void check_bytes(void const *const expected, size_t const expected_size,
   assert(!reader_ferror(&actual_reader));
   reader_destroy(&expected_reader);
   reader_destroy(&actual_reader);
-}
-
-static void check_csv_result(char const *const csv, SFError const expected,
-                             SFError (*const convert)(Reader *, void *),
-                             void *const header)
-{
-  Reader reader;
-  assert(reader_mem_init(&reader, csv, strlen(csv)));
-  assert(convert(&reader, header) == expected);
-  reader_destroy(&reader);
-}
-
-static SFError csv_to_tiles_adapter(Reader *const reader, void *const header)
-{
-  return csv_to_tiles(reader, header);
-}
-
-static SFError csv_to_planets_adapter(Reader *const reader, void *const header)
-{
-  return csv_to_planets(reader, header);
-}
-
-static SFError csv_to_sky_adapter(Reader *const reader, void *const header)
-{
-  return csv_to_sky(reader, header);
-}
-
-static long int make_sprite_area(uint8_t *const buffer, size_t const size,
-                                 int32_t const count, int32_t const first,
-                                 int32_t const used,
-                                 _Optional uint8_t const *const extension,
-                                 size_t const extension_size)
-{
-  Writer writer;
-  assert(writer_mem_init(&writer, buffer, size));
-  assert(writer_fwrite_int32(count, &writer));
-  assert(writer_fwrite_int32(first, &writer));
-  assert(writer_fwrite_int32(used, &writer));
-  if (extension)
-  {
-    assert(writer_fwrite(&*extension, extension_size, 1, &writer) == 1);
-  }
-  return finish_writer(&writer);
-}
-
-static long int make_one_tile_sprite(void *const buffer, size_t const size,
-                                     char const *const name, int32_t const type,
-                                     int32_t const width, int32_t const height,
-                                     int32_t const left_bit,
-                                     int32_t const right_bit)
-{
-  enum { HeaderSize = 44, AreaHeaderSize = 16 };
-  int32_t const sprite_size = HeaderSize + MapTileBitmapSize;
-  char name_buffer[12];
-  Writer writer;
-
-  assert(strlen(name) <= sizeof(name_buffer));
-  strncpy(name_buffer, name, sizeof(name_buffer));
-  assert(writer_mem_init(&writer, buffer, size));
-  assert(writer_fwrite_int32(1, &writer));
-  assert(writer_fwrite_int32(AreaHeaderSize, &writer));
-  assert(writer_fwrite_int32(AreaHeaderSize + sprite_size, &writer));
-  assert(writer_fwrite_int32(sprite_size, &writer));
-  assert(writer_fwrite(name_buffer, sizeof(name_buffer), 1, &writer) == 1);
-  assert(writer_fwrite_int32(width, &writer));
-  assert(writer_fwrite_int32(height, &writer));
-  assert(writer_fwrite_int32(left_bit, &writer));
-  assert(writer_fwrite_int32(right_bit, &writer));
-  assert(writer_fwrite_int32(HeaderSize, &writer));
-  assert(writer_fwrite_int32(HeaderSize, &writer));
-  assert(writer_fwrite_int32(type, &writer));
-  for (int i = 0; i < MapTileBitmapSize; ++i)
-  {
-    assert(writer_fputc(i, &writer) != EOF);
-  }
-  return finish_writer(&writer);
 }
 
 static uint8_t pixel(int const image, int const x, int const y)
@@ -503,17 +420,6 @@ static void test_sky_to_csv(void)
   reader_destroy(&reader);
 }
 
-static void test_csv_to_sky(void)
-{
-  Reader reader;
-  SkyHeader sky = {0};
-  assert(reader_mem_init(&reader, SkyCSV, strlen(SkyCSV)));
-  assert(csv_to_sky(&reader, &sky) == SFError_OK);
-  assert(sky.render_offset == RenderOffset);
-  assert(sky.min_stars_height == StarsHeight);
-  reader_destroy(&reader);
-}
-
 static void test_tiles_to_csv(void)
 {
   uint8_t tiles_data[BufferSize], csv[256];
@@ -527,18 +433,6 @@ static void test_tiles_to_csv(void)
   long int const csv_len = finish_writer(&writer);
   assert((size_t)csv_len == strlen(TilesCSV));
   assert(memcmp(csv, TilesCSV, (size_t)csv_len) == 0);
-  reader_destroy(&reader);
-}
-
-static void test_csv_to_tiles(void)
-{
-  Reader reader;
-  MapTilesHeader tiles = {.last_tile_num = NumTiles - 1};
-  assert(reader_mem_init(&reader, TilesCSV, strlen(TilesCSV)));
-  assert(csv_to_tiles(&reader, &tiles) == SFError_OK);
-  assert(tiles.splash_anim_1[2] == 2);
-  assert(tiles.splash_anim_2[0] == 2);
-  assert(tiles.splash_2_triggers[3] == 81);
   reader_destroy(&reader);
 }
 
@@ -558,31 +452,6 @@ static void test_planets_to_csv(void)
   reader_destroy(&reader);
 }
 
-static void test_csv_to_planets(void)
-{
-  Reader reader;
-  PlanetsHeader planets = {.last_image_num = NumPlanets - 1};
-  assert(reader_mem_init(&reader, PlanetsCSV, strlen(PlanetsCSV)));
-  assert(csv_to_planets(&reader, &planets) == SFError_OK);
-  assert(planets.paint_coords[0].x_offset == PaintX0);
-  assert(planets.paint_coords[0].y_offset == PaintY0);
-  assert(planets.paint_coords[1].x_offset == PaintX1);
-  assert(planets.paint_coords[1].y_offset == PaintY1);
-  reader_destroy(&reader);
-}
-
-static void test_scan_truncated_sprite_area(void)
-{
-  uint8_t sprite_data[1] = {0};
-  Reader reader;
-  ScanSpritesContext context;
-
-  memset(&context, 0xa5, sizeof(context));
-  assert(reader_mem_init(&reader, sprite_data, 0));
-  assert(scan_sprite_file(&reader, &context) == SFError_Trunc);
-  reader_destroy(&reader);
-}
-
 static void test_convert_truncated_sky(void)
 {
   uint8_t sky_data[1] = {0};
@@ -594,93 +463,6 @@ static void test_convert_truncated_sky(void)
   assert(writer_mem_init(&writer, sprite_data, sizeof(sprite_data)));
   assert(sky_to_sprites(&reader, &writer) == SFError_Trunc);
   assert(finish_writer(&writer) == 0);
-  reader_destroy(&reader);
-}
-
-static void test_scan_negative_sprite_count(void)
-{
-  uint8_t sprite_data[32];
-  Reader reader;
-  Writer writer;
-  ScanSpritesContext context;
-
-  assert(writer_mem_init(&writer, sprite_data, sizeof(sprite_data)));
-  assert(writer_fwrite_int32(-1, &writer));
-  assert(writer_fwrite_int32(0, &writer));
-  assert(writer_fwrite_int32(0, &writer));
-  long int const len = finish_writer(&writer);
-  memset(&context, 0xa5, sizeof(context));
-  assert(reader_mem_init(&reader, sprite_data, (size_t)len));
-  assert(scan_sprite_file(&reader, &context) == SFError_BadNumGFX);
-  reader_destroy(&reader);
-}
-
-static void check_scan_error(void const *const data, size_t const size,
-                             SFError const expected)
-{
-  Reader reader;
-  ScanSpritesContext context;
-  memset(&context, 0xa5, sizeof(context));
-  assert(reader_mem_init(&reader, data, size));
-  assert(scan_sprite_file(&reader, &context) == expected);
-  reader_destroy(&reader);
-}
-
-static void test_bad_sprite_area_offsets(void)
-{
-  uint8_t data[32];
-  long int size = make_sprite_area(data, sizeof(data), 0, 15, 15, NULL, 0);
-  check_scan_error(data, (size_t)size, SFError_BadDataOff);
-
-  size = make_sprite_area(data, sizeof(data), 0, 17, 16, NULL, 0);
-  check_scan_error(data, (size_t)size, SFError_BadDataOff);
-}
-
-static void test_truncated_sprite_area_fields(void)
-{
-  uint8_t data[32];
-  Writer writer;
-  assert(writer_mem_init(&writer, data, sizeof(data)));
-  assert(writer_fwrite_int32(0, &writer));
-  long int size = finish_writer(&writer);
-  check_scan_error(data, (size_t)size, SFError_Trunc);
-
-  assert(writer_mem_init(&writer, data, sizeof(data)));
-  assert(writer_fwrite_int32(0, &writer));
-  assert(writer_fwrite_int32(16, &writer));
-  size = finish_writer(&writer);
-  check_scan_error(data, (size_t)size, SFError_Trunc);
-}
-
-static void test_empty_sprite_area(void)
-{
-  uint8_t data[32];
-  long int const size = make_sprite_area(data, sizeof(data), 0, 16, 16,
-                                         NULL, 0);
-  Reader reader;
-  ScanSpritesContext context;
-  memset(&context, 0xa5, sizeof(context));
-  assert(reader_mem_init(&reader, data, (size_t)size));
-  assert(scan_sprite_file(&reader, &context) == SFError_OK);
-  assert(count_spr_types(&context) == 0);
-  assert(!context.bad_sprite);
-  reader_destroy(&reader);
-}
-
-static void test_unrecognised_sprite(void)
-{
-  uint8_t data[MapTileBitmapSize + 64];
-  long int const size = make_one_tile_sprite(
-                                             data, sizeof(data), "not_a_tile", 13, MapTileWidth / 4 - 1,
-                                             MapTileHeight - 1, 0, 31);
-  Reader reader;
-  ScanSpritesContext context;
-  memset(&context, 0xa5, sizeof(context));
-  assert(reader_mem_init(&reader, data, (size_t)size));
-  assert(scan_sprite_file(&reader, &context) == SFError_OK);
-  assert(context.bad_sprite);
-  assert(strcmp(context.bad_name, "not_a_tile") == 0);
-  assert(count_spr_types(&context) == 0);
   reader_destroy(&reader);
 }
 
@@ -715,77 +497,6 @@ static void test_sparse_tiles(void)
     assert(reader_fgetc(&tiles_reader) == 0);
   }
   reader_destroy(&tiles_reader);
-}
-
-static void test_tiles_csv_repairs(void)
-{
-  MapTilesHeader tiles = {.last_tile_num = NumTiles - 1};
-  check_csv_result("-1,3,1,2\n9,-2,1,0\n-1,256,2,3\n",
-                   SFError_ForceAnim, csv_to_tiles_adapter, &tiles);
-  assert(tiles.splash_anim_1[0] == 0);
-  assert(tiles.splash_anim_1[1] == NumTiles - 1);
-  assert(tiles.splash_anim_2[0] == NumTiles - 1);
-  assert(tiles.splash_anim_2[1] == 0);
-  assert(tiles.splash_2_triggers[0] == 0);
-  assert(tiles.splash_2_triggers[1] == UINT8_MAX);
-}
-
-static void test_planets_csv_repairs(void)
-{
-  PlanetsHeader planets = {.last_image_num = 1};
-  check_csv_result("1,-37\n-37,1\n", SFError_ForceOff,
-                   csv_to_planets_adapter, &planets);
-  assert(planets.paint_coords[0].x_offset == 0);
-  assert(planets.paint_coords[0].y_offset == -PlanetHeight);
-  assert(planets.paint_coords[1].x_offset == -PlanetWidth);
-  assert(planets.paint_coords[1].y_offset == 0);
-}
-
-static void test_sky_csv_repairs(void)
-{
-  SkyHeader sky = {0};
-  check_csv_result("-1,2049\n", SFError_ForceSky,
-                   csv_to_sky_adapter, &sky);
-  assert(sky.render_offset == 0);
-  assert(sky.min_stars_height == 2048);
-  check_csv_result("2049,-32769\n", SFError_ForceSky,
-                   csv_to_sky_adapter, &sky);
-  assert(sky.render_offset == 2048);
-  assert(sky.min_stars_height == -32768);
-}
-
-static void test_tiles_csv_overflow(void)
-{
-  char csv[256];
-  memset(csv, '0', sizeof(csv));
-  MapTilesHeader tiles = {.last_tile_num = 0};
-  Reader reader;
-
-  assert(reader_mem_init(&reader, csv, sizeof(csv)));
-  assert(csv_to_tiles(&reader, &tiles) == SFError_StrOFlo);
-  reader_destroy(&reader);
-}
-
-static void test_planets_csv_overflow(void)
-{
-  char csv[256];
-  memset(csv, '0', sizeof(csv));
-  PlanetsHeader planets = {.last_image_num = 0};
-  Reader reader;
-  assert(reader_mem_init(&reader, csv, sizeof(csv)));
-  assert(csv_to_planets(&reader, &planets) == SFError_StrOFlo);
-  reader_destroy(&reader);
-}
-
-static void test_sky_csv_overflow(void)
-{
-  char csv[256];
-  memset(csv, '0', sizeof(csv));
-  SkyHeader sky = {0};
-  Reader reader;
-  assert(reader_mem_init(&reader, csv, sizeof(csv)));
-  assert(csv_to_sky(&reader, &sky) == SFError_StrOFlo);
-  reader_destroy(&reader);
 }
 
 static SFError unexpected_conversion(ConvertIter *const iter)
@@ -1096,25 +807,10 @@ void Conv_tests(void)
       test_planets_nonextended_round_trip },
     { "Incremental map tile conversion", test_incremental_conversion },
     { "Convert sky to CSV", test_sky_to_csv },
-    { "Apply CSV to sky header", test_csv_to_sky },
     { "Convert map tiles to CSV", test_tiles_to_csv },
-    { "Apply CSV to map tile header", test_csv_to_tiles },
     { "Convert planets to CSV", test_planets_to_csv },
-    { "Apply CSV to planet header", test_csv_to_planets },
-    { "Scan truncated sprite area", test_scan_truncated_sprite_area },
     { "Convert truncated sky", test_convert_truncated_sky },
-    { "Scan negative sprite count", test_scan_negative_sprite_count },
-    { "Reject bad sprite area offsets", test_bad_sprite_area_offsets },
-    { "Reject truncated sprite area fields", test_truncated_sprite_area_fields },
-    { "Scan an empty sprite area", test_empty_sprite_area },
-    { "Record an unrecognised sprite", test_unrecognised_sprite },
     { "Reconstruct a missing tile as black", test_sparse_tiles },
-    { "Repair out-of-range map tile CSV values", test_tiles_csv_repairs },
-    { "Repair out-of-range planet CSV values", test_planets_csv_repairs },
-    { "Repair out-of-range sky CSV values", test_sky_csv_repairs },
-    { "Reject oversized map tile CSV data", test_tiles_csv_overflow },
-    { "Reject oversized planet CSV data", test_planets_csv_overflow },
-    { "Reject oversized sky CSV data", test_sky_csv_overflow },
     { "Advance an already-complete iterator", test_convert_advance_done },
     { "Reject a negative map tile count", test_negative_tile_count },
     { "Reject an excessive map tile count", test_excessive_tile_count },

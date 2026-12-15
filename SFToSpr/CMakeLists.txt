@@ -4,7 +4,7 @@ project(SFToSpr C)
 include(FetchContent)
 
 set(SOURCES
-    SFTInit.c SaveSky.c SFgfxconv.c Utils.c SaveDir.c Scan.c SFTIconbar.c SFTMenu.c
+    SFTInit.c SaveSky.c SFgfxconv.c SFgfxcsv.c Utils.c SaveDir.c Scan.c SFTIconbar.c SFTMenu.c
     SaveSprites.c PreQuit.c SavePlanets.c SaveMapTiles.c SFTSaveBox.c
     QuickView.c ParseArgs.c
 )
@@ -15,6 +15,17 @@ if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
     # Exclude sources that need hosted I/O or do not yet compile on SDCC.
     sf3k_add_sdcc_compile_check(SFToSprGUI ${SOURCES}
         EXCLUDE SFTInit.c Utils.c Scan.c PreQuit.c QuickView.c ParseArgs.c)
+
+    # CSV export is compile-checked above but requires vsnprintf to link.
+    add_library(SFToSprCore STATIC SFgfxconv.c)
+    target_link_libraries(SFToSprCore PUBLIC Stream CBUtil OptionalAcornC)
+    FetchContent_GetProperties(CBOS)
+    FetchContent_GetProperties(CBDebug)
+    target_include_directories(SFToSprCore PUBLIC
+        "${cb_SOURCE_DIR}" "${cbpseudo_SOURCE_DIR}" "${sf3k_SOURCE_DIR}"
+        "${cbos_SOURCE_DIR}" "${cbdebug_SOURCE_DIR}")
+    sf3k_use_sdcc_assert(SFToSprCore PUBLIC)
+    add_subdirectory(tests)
     return()
 endif()
 

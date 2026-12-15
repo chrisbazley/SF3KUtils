@@ -7,6 +7,8 @@
 #define Tests_h
 
 void Conv_tests(void);
+void CSVImport_tests(void);
+void SpriteScan_tests(void);
 void App_tests(void);
 
 #ifdef FORTIFY

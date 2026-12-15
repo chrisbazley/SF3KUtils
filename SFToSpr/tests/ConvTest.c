@@ -25,7 +25,6 @@
 enum
 {
   BufferSize = 90000,
-  NumTiles = 3,
   NumPlanets = 2,
   RenderOffset = 73,
   StarsHeight = -41,
@@ -35,39 +34,9 @@ enum
   PaintY1 = -6,
 };
 
-static uint8_t const splash_anim_1[MapAnimFrameCount] = {0, 1, 2, 1},
-                     splash_anim_2[MapAnimFrameCount] = {2, 1, 0, 2},
-                     splash_2_triggers[MapAnimTriggerCount] = {3, 9, 27, 81};
-
 static char const SkyCSV[] = "73,-41\n",
                   TilesCSV[] = "0,1,2,1\n2,1,0,2\n3,9,27,81\n",
                   PlanetsCSV[] = "-12,-31\n-27,-6\n";
-
-static void check_bytes(void const *const expected, size_t const expected_size,
-                        void const *const actual, size_t const actual_size)
-{
-  assert(expected_size == actual_size);
-
-  Reader expected_reader, actual_reader;
-  assert(reader_mem_init(&expected_reader, expected, expected_size));
-  assert(reader_mem_init(&actual_reader, actual, actual_size));
-
-  for (size_t i = 0; i < expected_size; ++i)
-  {
-    assert(reader_fgetc(&expected_reader) == reader_fgetc(&actual_reader));
-  }
-  assert(reader_fgetc(&expected_reader) == EOF);
-  assert(reader_fgetc(&actual_reader) == EOF);
-  assert(!reader_ferror(&expected_reader));
-  assert(!reader_ferror(&actual_reader));
-  reader_destroy(&expected_reader);
-  reader_destroy(&actual_reader);
-}
-
-static uint8_t pixel(int const image, int const x, int const y)
-{
-  return (uint8_t)(17 + image * 53 + x * 7 + y * 11);
-}
 
 static long int make_sky(void *const buffer, size_t const size)
 {
@@ -79,28 +48,7 @@ static long int make_sky(void *const buffer, size_t const size)
   {
     for (int x = 0; x < WORD_ALIGN(SkyWidth); ++x)
     {
-      assert(writer_fputc(pixel(0, x, y), &writer) != EOF);
-    }
-  }
-  return finish_writer(&writer);
-}
-
-static long int make_tiles(void *const buffer, size_t const size)
-{
-  Writer writer;
-  assert(writer_mem_init(&writer, buffer, size));
-  assert(writer_fwrite_int32(NumTiles - 1, &writer));
-  assert(writer_fwrite(splash_anim_1, sizeof(splash_anim_1), 1, &writer) == 1);
-  assert(writer_fwrite(splash_anim_2, sizeof(splash_anim_2), 1, &writer) == 1);
-  assert(writer_fwrite(splash_2_triggers, sizeof(splash_2_triggers), 1, &writer) == 1);
-  for (int tile = 0; tile < NumTiles; ++tile)
-  {
-    for (int y = 0; y < MapTileHeight; ++y)
-    {
-      for (int x = 0; x < WORD_ALIGN(MapTileWidth); ++x)
-      {
-        assert(writer_fputc(pixel(tile, x, y), &writer) != EOF);
-      }
+      assert(writer_fputc(conv_test_pixel(0, x, y), &writer) != EOF);
     }
   }
   return finish_writer(&writer);
@@ -143,7 +91,7 @@ static long int make_planets(void *const buffer, size_t const size)
           if (!margin)
           {
             int const sprite_x = image == 0 ? x : x - PlanetMargin;
-            value = pixel(planet, sprite_x, y);
+            value = conv_test_pixel(planet, sprite_x, y);
           }
           assert(writer_fputc(value, &writer) != EOF);
         }
@@ -153,20 +101,10 @@ static long int make_planets(void *const buffer, size_t const size)
   return finish_writer(&writer);
 }
 
-typedef SFError ToSpritesFn(Reader *, Writer *);
-typedef SFError FromSpritesFn(Reader *, Writer *, ScanSpritesContext const *);
-typedef void PrepareContextFn(ScanSpritesContext *);
-
 static SFError from_sky(Reader *const reader, Writer *const writer,
                         ScanSpritesContext const *const context)
 {
   return sprites_to_sky(reader, writer, &context->sky);
-}
-
-static SFError from_tiles(Reader *const reader, Writer *const writer,
-                          ScanSpritesContext const *const context)
-{
-  return sprites_to_tiles(reader, writer, &context->tiles);
 }
 
 static SFError from_planets(Reader *const reader, Writer *const writer,
@@ -182,20 +120,6 @@ static void prepare_sky_context(ScanSpritesContext *const context)
   context->sky.hdr.min_stars_height = StarsHeight;
 }
 
-static void prepare_tiles_context(ScanSpritesContext *const context)
-{
-  assert(!context->tiles.got_hdr);
-  for (size_t i = 0; i < MapAnimFrameCount; ++i)
-  {
-    context->tiles.hdr.splash_anim_1[i] = splash_anim_1[i];
-    context->tiles.hdr.splash_anim_2[i] = splash_anim_2[i];
-  }
-  for (int i = 0; i < MapAnimTriggerCount; ++i)
-  {
-    context->tiles.hdr.splash_2_triggers[i] = splash_2_triggers[i];
-  }
-}
-
 static void prepare_planets_context(ScanSpritesContext *const context)
 {
   assert(!context->planets.got_hdr);
@@ -203,66 +127,6 @@ static void prepare_planets_context(ScanSpritesContext *const context)
     (PlanetsPaintOffset){PaintX0, PaintY0};
   context->planets.hdr.paint_coords[1] =
     (PlanetsPaintOffset){PaintX1, PaintY1};
-}
-
-static void check_round_trip(void const *const source, size_t const source_size,
-                             ToSpritesFn *const to_sprites,
-                             FromSpritesFn *const from_sprites,
-                             ScanSpritesContext *const context)
-{
-  uint8_t sprites[BufferSize], result[BufferSize];
-  Reader reader;
-  Writer writer;
-
-  assert(reader_mem_init(&reader, source, source_size));
-  assert(writer_mem_init(&writer, sprites, sizeof(sprites)));
-  assert(to_sprites(&reader, &writer) == SFError_OK);
-  long int const sprites_size = finish_writer(&writer);
-  reader_destroy(&reader);
-
-  memset(context, 0xa5, sizeof(*context));
-  assert(reader_mem_init(&reader, sprites, (size_t)sprites_size));
-  assert(scan_sprite_file(&reader, context) == SFError_OK);
-  reader_destroy(&reader);
-
-  assert(reader_mem_init(&reader, sprites, (size_t)sprites_size));
-  assert(writer_mem_init(&writer, result, sizeof(result)));
-  assert(from_sprites(&reader, &writer, context) == SFError_OK);
-  long int const result_size = finish_writer(&writer);
-  reader_destroy(&reader);
-
-  check_bytes(source, source_size, result, (size_t)result_size);
-}
-
-static void check_nonextended_round_trip(
-  void const *const source, size_t const source_size,
-  ToSpritesFn *const to_sprites, FromSpritesFn *const from_sprites,
-  PrepareContextFn *const prepare_context)
-{
-  uint8_t sprites[BufferSize], result[BufferSize];
-  Reader reader;
-  Writer writer;
-  ScanSpritesContext context;
-
-  assert(reader_mem_init(&reader, source, source_size));
-  assert(writer_mem_init(&writer, sprites, sizeof(sprites)));
-  assert(to_sprites(&reader, &writer) == SFError_OK);
-  long int const sprites_size = finish_writer(&writer);
-  reader_destroy(&reader);
-
-  memset(&context, 0xa5, sizeof(context));
-  assert(reader_mem_init(&reader, sprites, (size_t)sprites_size));
-  assert(scan_sprite_file(&reader, &context) == SFError_OK);
-  reader_destroy(&reader);
-  prepare_context(&context);
-
-  assert(reader_mem_init(&reader, sprites, (size_t)sprites_size));
-  assert(writer_mem_init(&writer, result, sizeof(result)));
-  assert(from_sprites(&reader, &writer, &context) == SFError_OK);
-  long int const result_size = finish_writer(&writer);
-  reader_destroy(&reader);
-
-  check_bytes(source, source_size, result, (size_t)result_size);
 }
 
 static void test_sizes(void)
@@ -276,11 +140,12 @@ static void test_sizes(void)
 
 static void test_sky_round_trip(void)
 {
-  uint8_t source[BufferSize];
+  uint8_t source[BufferSize], sprites[BufferSize], result[BufferSize];
   long int const source_size = make_sky(source, sizeof(source));
   ScanSpritesContext context;
   check_round_trip(source, (size_t)source_size, sky_to_sprites_ext,
-                   from_sky, &context);
+                   from_sky, NULL, &context, sprites, sizeof(sprites),
+                   result, sizeof(result));
   assert(context.sky.count == 1);
   assert(context.sky.got_hdr);
   assert(context.sky.hdr.render_offset == RenderOffset);
@@ -288,26 +153,14 @@ static void test_sky_round_trip(void)
   assert(count_spr_types(&context) == 1);
 }
 
-static void test_tiles_round_trip(void)
-{
-  uint8_t source[BufferSize];
-  long int const source_size = make_tiles(source, sizeof(source));
-  ScanSpritesContext context;
-  check_round_trip(source, (size_t)source_size, tiles_to_sprites_ext,
-                   from_tiles, &context);
-  assert(context.tiles.count == NumTiles);
-  assert(context.tiles.got_hdr);
-  assert(context.tiles.hdr.last_tile_num == NumTiles - 1);
-  assert(count_spr_types(&context) == 1);
-}
-
 static void test_planets_round_trip(void)
 {
-  uint8_t source[BufferSize];
+  uint8_t source[BufferSize], sprites[BufferSize], result[BufferSize];
   long int const source_size = make_planets(source, sizeof(source));
   ScanSpritesContext context;
   check_round_trip(source, (size_t)source_size, planets_to_sprites_ext,
-                   from_planets, &context);
+                   from_planets, NULL, &context, sprites, sizeof(sprites),
+                   result, sizeof(result));
   assert(context.planets.count == NumPlanets);
   assert(context.planets.got_hdr);
   assert(context.planets.hdr.last_image_num == NumPlanets - 1);
@@ -316,92 +169,23 @@ static void test_planets_round_trip(void)
 
 static void test_sky_nonextended_round_trip(void)
 {
-  uint8_t sky_data[BufferSize];
+  uint8_t sky_data[BufferSize], sprites[BufferSize], result[BufferSize];
+  ScanSpritesContext context;
   long int const data_size = make_sky(sky_data, sizeof(sky_data));
-  check_nonextended_round_trip(sky_data, (size_t)data_size, sky_to_sprites,
-                               from_sky, prepare_sky_context);
-}
-
-static void test_tiles_nonextended_round_trip(void)
-{
-  uint8_t tiles_data[BufferSize];
-  long int const data_size = make_tiles(tiles_data, sizeof(tiles_data));
-  check_nonextended_round_trip(tiles_data, (size_t)data_size,
-                               tiles_to_sprites, from_tiles,
-                               prepare_tiles_context);
+  check_round_trip(sky_data, (size_t)data_size, sky_to_sprites,
+                   from_sky, prepare_sky_context, &context,
+                   sprites, sizeof(sprites), result, sizeof(result));
 }
 
 static void test_planets_nonextended_round_trip(void)
 {
-  uint8_t planets_data[BufferSize];
+  uint8_t planets_data[BufferSize], sprites[BufferSize], result[BufferSize];
+  ScanSpritesContext context;
   long int const data_size = make_planets(planets_data,
                                            sizeof(planets_data));
-  check_nonextended_round_trip(planets_data, (size_t)data_size,
-                               planets_to_sprites, from_planets,
-                               prepare_planets_context);
-}
-
-static void test_incremental_conversion(void)
-{
-  uint8_t tiles_data[BufferSize];
-  uint8_t expected_sprites[BufferSize], actual_sprites[BufferSize];
-  uint8_t result[BufferSize];
-  long int const tiles_data_size = make_tiles(tiles_data, sizeof(tiles_data));
-  Reader reader;
-  Writer writer;
-  TilesToSpritesIter to_sprites_iter;
-  ScanSpritesIter scan_iter;
-  SpritesToTilesIter from_sprites_iter;
-  ScanSpritesContext context;
-
-  assert(reader_mem_init(&reader, tiles_data, (size_t)tiles_data_size));
-  assert(writer_mem_init(&writer, expected_sprites, sizeof(expected_sprites)));
-  assert(tiles_to_sprites_ext(&reader, &writer) == SFError_OK);
-  long int const expected_size = finish_writer(&writer);
-  reader_destroy(&reader);
-
-  assert(reader_mem_init(&reader, tiles_data, (size_t)tiles_data_size));
-  assert(writer_mem_init(&writer, actual_sprites, sizeof(actual_sprites)));
-  assert(tiles_to_sprites_ext_init(&to_sprites_iter, &reader, &writer) ==
-         SFError_OK);
-  assert(to_sprites_iter.super.pos == 0);
-  assert(to_sprites_iter.super.count == NumTiles);
-  assert(convert_advance(&to_sprites_iter.super) == SFError_OK);
-  assert(to_sprites_iter.super.pos == 1);
-  assert(convert_finish(&to_sprites_iter.super) == SFError_OK);
-  assert(to_sprites_iter.super.pos == NumTiles);
-  long int const actual_size = finish_writer(&writer);
-  reader_destroy(&reader);
-  check_bytes(expected_sprites, (size_t)expected_size,
-              actual_sprites, (size_t)actual_size);
-
-  memset(&context, 0xa5, sizeof(context));
-  assert(reader_mem_init(&reader, actual_sprites, (size_t)actual_size));
-  assert(scan_sprite_file_init(&scan_iter, &reader, &context) == SFError_OK);
-  assert(scan_iter.super.pos == 0);
-  assert(scan_iter.super.count == NumTiles);
-  assert(convert_advance(&scan_iter.super) == SFError_OK);
-  assert(scan_iter.super.pos == 1);
-  assert(convert_finish(&scan_iter.super) == SFError_OK);
-  assert(scan_iter.super.pos == NumTiles);
-  assert(context.tiles.count == NumTiles);
-  assert(context.tiles.got_hdr);
-  reader_destroy(&reader);
-
-  assert(reader_mem_init(&reader, actual_sprites, (size_t)actual_size));
-  assert(writer_mem_init(&writer, result, sizeof(result)));
-  assert(sprites_to_tiles_init(&from_sprites_iter, &reader, &writer,
-                               &context.tiles) == SFError_OK);
-  assert(from_sprites_iter.super.pos == 0);
-  assert(from_sprites_iter.super.count == NumTiles);
-  assert(convert_advance(&from_sprites_iter.super) == SFError_OK);
-  assert(from_sprites_iter.super.pos == 1);
-  assert(convert_finish(&from_sprites_iter.super) == SFError_OK);
-  assert(from_sprites_iter.super.pos == NumTiles);
-  long int const result_size = finish_writer(&writer);
-  reader_destroy(&reader);
-  check_bytes(tiles_data, (size_t)tiles_data_size,
-              result, (size_t)result_size);
+  check_round_trip(planets_data, (size_t)data_size,
+                   planets_to_sprites, from_planets, prepare_planets_context, &context,
+                   sprites, sizeof(sprites), result, sizeof(result));
 }
 
 static void test_sky_to_csv(void)
@@ -464,39 +248,6 @@ static void test_convert_truncated_sky(void)
   assert(sky_to_sprites(&reader, &writer) == SFError_Trunc);
   assert(finish_writer(&writer) == 0);
   reader_destroy(&reader);
-}
-
-static void test_sparse_tiles(void)
-{
-  uint8_t sprites[MapTileBitmapSize + 64], tiles[BufferSize];
-  long int const sprites_size = make_one_tile_sprite(
-                                                     sprites, sizeof(sprites), "tile_1", 13, MapTileWidth / 4 - 1,
-                                                     MapTileHeight - 1, 0, 31);
-  Reader reader;
-  Writer writer;
-  ScanSpritesContext context;
-  memset(&context, 0xa5, sizeof(context));
-  assert(reader_mem_init(&reader, sprites, (size_t)sprites_size));
-  assert(scan_sprite_file(&reader, &context) == SFError_OK);
-  reader_destroy(&reader);
-  assert(context.tiles.count == 1);
-  assert(context.tiles.hdr.last_tile_num == 1);
-
-  assert(reader_mem_init(&reader, sprites, (size_t)sprites_size));
-  assert(writer_mem_init(&writer, tiles, sizeof(tiles)));
-  assert(sprites_to_tiles(&reader, &writer, &context.tiles) == SFError_OK);
-  long int const tiles_size = finish_writer(&writer);
-  reader_destroy(&reader);
-  assert(tiles_size == 16 + 2 * MapTileBitmapSize);
-
-  Reader tiles_reader;
-  assert(reader_mem_init(&tiles_reader, tiles, (size_t)tiles_size));
-  assert(reader_fseek(&tiles_reader, 16, SEEK_SET) == 0);
-  for (int i = 0; i < MapTileBitmapSize; ++i)
-  {
-    assert(reader_fgetc(&tiles_reader) == 0);
-  }
-  reader_destroy(&tiles_reader);
 }
 
 static SFError unexpected_conversion(ConvertIter *const iter)
@@ -798,19 +549,14 @@ void Conv_tests(void)
   {
     { "File sizes", test_sizes },
     { "Sky extended sprite round trip", test_sky_round_trip },
-    { "Map tile extended sprite round trip", test_tiles_round_trip },
     { "Planet extended sprite round trip", test_planets_round_trip },
     { "Sky non-extended sprite round trip", test_sky_nonextended_round_trip },
-    { "Map tile non-extended sprite round trip",
-      test_tiles_nonextended_round_trip },
     { "Planet non-extended sprite round trip",
       test_planets_nonextended_round_trip },
-    { "Incremental map tile conversion", test_incremental_conversion },
     { "Convert sky to CSV", test_sky_to_csv },
     { "Convert map tiles to CSV", test_tiles_to_csv },
     { "Convert planets to CSV", test_planets_to_csv },
     { "Convert truncated sky", test_convert_truncated_sky },
-    { "Reconstruct a missing tile as black", test_sparse_tiles },
     { "Advance an already-complete iterator", test_convert_advance_done },
     { "Reject a negative map tile count", test_negative_tile_count },
     { "Reject an excessive map tile count", test_excessive_tile_count },

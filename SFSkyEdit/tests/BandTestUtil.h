@@ -27,4 +27,10 @@ void check_plain_blocks_after_replace(Editor *const editor,
 void pal_init(PaletteEntry (*const pal)[NumColours]);
 SkyColour get_plain_colour(int const n);
 
+void check_plain_blocks_after_insert(Editor *const editor,
+  int const ins, int const size, SkyColour (* const getter)(int));
+void check_replace_twice(EditSky *const edit_sky, Editor *const editor,
+  PaletteEntry const *const palette, int const cpos, int const dsize,
+  int const isize, SkyColour (* const getter)(int));
+
 #endif /* BandTestUtil_h */

@@ -78,6 +78,7 @@ int main(int argc, char *argv[])
     { "Sky", Sky_tests },
     { "Editor selection", EditorSelection_tests },
     { "In-place colour edits", BandEdit_tests },
+    { "Insert plain colours", PlainInsert_tests },
     { "Editor", Editor_tests },
     { "Sky settings", SkySettings_tests },
     { "Delete colours", Delete_tests },

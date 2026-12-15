@@ -10,9 +10,11 @@ set(SOURCES
 )
 
 if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
+    # SDCPP advertises __has_attribute but crashes when it is used (bug #3715).
+    set_property(SOURCE SFgfxconv.c APPEND PROPERTY COMPILE_OPTIONS -U__has_attribute)
     # Exclude sources that need hosted I/O or do not yet compile on SDCC.
     sf3k_add_sdcc_compile_check(SFToSprGUI ${SOURCES}
-        EXCLUDE SFTInit.c SFgfxconv.c Utils.c Scan.c PreQuit.c QuickView.c ParseArgs.c)
+        EXCLUDE SFTInit.c Utils.c Scan.c PreQuit.c QuickView.c ParseArgs.c)
     return()
 endif()
 

@@ -34,6 +34,10 @@ enum { NumTiles = 3 };
 
 uint8_t conv_test_pixel(int image, int x, int y);
 long int make_tiles(void *buffer, size_t size);
+long int make_sky(void *buffer, size_t size);
+long int make_planets(void *buffer, size_t size);
+SFError from_planets(Reader *reader, Writer *writer, ScanSpritesContext const *context);
+SFError from_sky(Reader *reader, Writer *writer, ScanSpritesContext const *context);
 SFError from_tiles(Reader *reader, Writer *writer, ScanSpritesContext const *context);
 void check_bytes(void const *expected, size_t expected_size,
                  void const *actual, size_t actual_size);

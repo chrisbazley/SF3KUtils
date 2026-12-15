@@ -8,6 +8,9 @@
 
 void Conv_tests(void);
 void MapTile_tests(void);
+void SkyConv_tests(void);
+void PlanetConv_tests(void);
+void ConvChecks_tests(void);
 void CSVImport_tests(void);
 void SpriteScan_tests(void);
 void App_tests(void);

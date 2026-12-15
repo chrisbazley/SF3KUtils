@@ -242,4 +242,7 @@ jobs:
             build-sdcc/SFSkyEdit/tests/*-output.log
             build-sdcc/SFSkyEdit/tests/*-simulator.log
             build-sdcc/SFSkyEdit/tests/*.map
+            build-sdcc/SFToSpr/tests/*-output.log
+            build-sdcc/SFToSpr/tests/*-simulator.log
+            build-sdcc/SFToSpr/tests/*.map
           if-no-files-found: ignore

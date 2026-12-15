@@ -81,6 +81,9 @@ int main(int argc, char *argv[])
   {
     { "Conv", Conv_tests },
     { "Map tile conversion", MapTile_tests },
+    { "Sky conversion", SkyConv_tests },
+    { "Planet conversion", PlanetConv_tests },
+    { "Conversion checks", ConvChecks_tests },
     { "CSV import", CSVImport_tests },
     { "Sprite scanning", SpriteScan_tests },
 #ifdef ACORN_C

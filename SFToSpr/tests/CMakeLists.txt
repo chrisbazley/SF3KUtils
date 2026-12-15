@@ -3,9 +3,20 @@ if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
     sf3k_add_sdcc_test(SFToSprSpriteScanTests SpriteScan_tests SFToSprCore SpriteScanTest.c)
     sf3k_add_sdcc_test(SFToSprMapTileTests MapTile_tests SFToSprCore MapTileTest.c)
     target_sources(SFToSprSpriteScanTests PRIVATE ConvTestUtil.c)
+    sf3k_add_sdcc_test(SFToSprSkyConvTests SkyConv_tests SFToSprCore SkyConvTest.c)
+    sf3k_add_sdcc_test(SFToSprConvChecksTests ConvChecks_tests SFToSprCore ConvChecksTest.c)
     target_sources(SFToSprMapTileTests PRIVATE ConvTestUtil.c)
+    sf3k_add_sdcc_test(SFToSprPlanetConvTests PlanetConv_tests SFToSprCore PlanetConvTest.c)
+    # Keep the planet input above the simulator port and the heap below it.
+    target_link_options(SFToSprPlanetConvTests PRIVATE "SHELL:--data-loc 0xdf01")
+    target_compile_definitions(SFToSprPlanetConvTests PRIVATE
+        CBUTIL_SDCC_HEAP_START=0xcd00 CBUTIL_SDCC_HEAP_END=0xdf00)
+    target_sources(SFToSprPlanetConvTests PRIVATE ConvTestUtil.c)
+    target_sources(SFToSprSkyConvTests PRIVATE ConvTestUtil.c)
+    target_sources(SFToSprConvChecksTests PRIVATE ConvTestUtil.c)
     # Keep test data above the converter code and below the simulator port.
-    foreach(suite SFToSprCSVImportTests SFToSprSpriteScanTests SFToSprMapTileTests)
+    foreach(suite SFToSprCSVImportTests SFToSprSpriteScanTests
+                  SFToSprMapTileTests SFToSprSkyConvTests SFToSprConvChecksTests)
         target_link_options(${suite} PRIVATE "SHELL:--data-loc 0xd000")
     endforeach()
     return()
@@ -14,6 +25,9 @@ endif()
 set(CORESOURCES
     ConvTest.c
     MapTileTest.c
+    SkyConvTest.c
+    PlanetConvTest.c
+    ConvChecksTest.c
     CSVImportTest.c
     SpriteScanTest.c
     ConvTestUtil.c

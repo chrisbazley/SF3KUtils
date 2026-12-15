@@ -1,5 +1,19 @@
+if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
+    sf3k_add_sdcc_test(SFToSprCSVImportTests CSVImport_tests SFToSprCore CSVImportTest.c)
+    sf3k_add_sdcc_test(SFToSprSpriteScanTests SpriteScan_tests SFToSprCore SpriteScanTest.c)
+    target_sources(SFToSprSpriteScanTests PRIVATE ConvTestUtil.c)
+    # Keep test data above the converter code and below the simulator port.
+    foreach(suite SFToSprCSVImportTests SFToSprSpriteScanTests)
+        target_link_options(${suite} PRIVATE "SHELL:--data-loc 0xd000")
+    endforeach()
+    return()
+endif()
+
 set(CORESOURCES
     ConvTest.c
+    CSVImportTest.c
+    SpriteScanTest.c
+    ConvTestUtil.c
 )
 
 file(GLOB PUBLIC_HEADERS "*.h")

@@ -15,14 +15,14 @@ if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
     target_sources(SFSkyGradientInsertTests PRIVATE BandTestUtil.c)
     target_sources(SFSkyBandEditTests PRIVATE BandTestUtil.c)
     target_sources(SFSkyPlainInsertTests PRIVATE BandTestUtil.c)
-    # Place the callback logs above the simulator port; keep the startup code and heap below it.
+    # Keep callback logs above the simulator port. Let startup follow the code
+    # so library growth does not spill a fixed startup section into the heap.
     foreach(suite SFSkyEditorSelectionTests SFSkySettingsTests SFSkyDeleteTests SFSkyBandEditTests SFSkyPlainInsertTests SFSkyGradientInsertTests SFSkyInsertTests SFSkyArrayInsertTests SFSkyTransferTests)
         target_sources(${suite} PRIVATE EdTestUtil.c)
         target_compile_definitions(${suite} PRIVATE
             CBUTIL_SDCC_HEAP_START=0xd900 CBUTIL_SDCC_HEAP_END=0xdf00)
         target_compile_options(${suite} PRIVATE --opt-code-size)
-        target_link_options(${suite} PRIVATE
-            "SHELL:--data-loc 0xdf01" "-Wl-a _HOME = 0xd000")
+        target_link_options(${suite} PRIVATE "SHELL:--data-loc 0xdf01")
     endforeach()
     return()
 endif()

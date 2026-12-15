@@ -60,3 +60,74 @@ SkyColour get_plain_colour(int const n)
   NOT_USED(n);
   return Colour;
 }
+
+void check_plain_blocks_after_insert(Editor *const editor,
+  int const ins, int const size, SkyColour (* const getter)(int))
+{
+  check_plain_blocks_after_replace(editor, ins, 0, size, getter);
+}
+
+void check_replace_twice(EditSky *const edit_sky, Editor *const editor,
+  PaletteEntry const *const palette, int const cpos, int const dsize,
+  int const isize, SkyColour (* const getter)(int))
+{
+  assert(bands_count == 0);
+
+  assert(select_count == 1);
+  check_redraw_select(0, editor, cpos, cpos + isize, cpos + isize, cpos + isize);
+
+  check_caret(editor, cpos + isize);
+  check_plain_blocks_after_replace(editor, cpos, dsize, isize, getter);
+
+  assert(editor_can_undo(editor));
+  assert(!editor_undo(editor));
+
+  assert(bands_count == 0);
+
+  check_select(editor, cpos, cpos + isize);
+  check_plain_blocks_after_replace(editor, cpos, dsize, isize, getter);
+
+  assert(editor_can_redo(editor));
+  assert(!editor_redo(editor, palette));
+
+  assert(bands_count == 0);
+
+  check_caret(editor, cpos + isize);
+  check_plain_blocks_after_replace(editor, cpos, dsize, isize, getter);
+
+  assert(!editor_undo(editor));
+
+  editor_set_caret_pos(editor, cpos + isize);
+
+  for (int u = 0; u < NUndoRedo; ++u)
+  {
+    bands_count = select_count = 0;
+
+    assert(editor_can_undo(editor));
+    assert(editor_undo(editor));
+
+    assert(bands_count == 1);
+    check_redraw_bands(0, edit_sky, cpos, dsize == isize ? cpos + isize : NColourBands);
+
+    assert(select_count == 1);
+    check_redraw_select(0, editor, cpos + isize, cpos + isize, cpos, cpos + dsize);
+
+    check_select(editor, cpos, cpos + dsize);
+    check_plain_blocks(editor, -1, 0, -1, 0);
+
+    bands_count = select_count = 0;
+
+    assert(editor_can_redo(editor));
+    assert(editor_redo(editor, palette));
+
+    assert(bands_count == 1);
+    check_redraw_bands(0, edit_sky, cpos, dsize == isize ? cpos + isize : NColourBands);
+
+    assert(select_count == 1);
+    check_redraw_select(0, editor, cpos, cpos + dsize, cpos + isize, cpos + isize);
+
+    check_plain_blocks_after_replace(editor, cpos, dsize, isize, getter);
+  }
+  assert(render_offset_count == 0);
+  assert(stars_height_count == 0);
+}

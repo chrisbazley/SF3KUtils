@@ -214,10 +214,27 @@ jobs:
   sdcc:
     name: SDCC Z80 back-end tests
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - uses: chrisbazley/strb_t/.github/actions/setup-sdcc@432ddee68dc17eee97da6066255a19c85ad04736 # r17461 snapshot
+      - name: Build SDCC r17494
+        env:
+          SDCC_REVISION: "17494"
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y subversion bison flex libboost-dev libncurses-dev zlib1g-dev
+          svn checkout --quiet -r "$SDCC_REVISION" \
+            https://svn.code.sf.net/p/sdcc/code/trunk/sdcc "$RUNNER_TEMP/sdcc-src"
+          build="$RUNNER_TEMP/sdcc-build"
+          prefix="$RUNNER_TEMP/sdcc-install"
+          mkdir -p "$build"
+          cd "$build"
+          "$RUNNER_TEMP/sdcc-src/configure" --prefix="$prefix" \
+            --disable-pic14-port --disable-pic16-port
+          make -j"$(nproc)"
+          make install
+          "$prefix/bin/sdcc" --version | grep -E "TD-.*#$SDCC_REVISION([^0-9]|$)"
+          echo "$prefix/bin" >> "$GITHUB_PATH"
 
       - name: Compile GUI sources and run Z80 tests
         env:

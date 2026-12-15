@@ -91,3 +91,64 @@ void check_scan_error(void const *const data, size_t const size,
   reader_destroy(&reader);
 }
 
+
+uint8_t conv_test_pixel(int const image, int const x, int const y)
+{
+  return (uint8_t)(17 + image * 53 + x * 7 + y * 11);
+}
+
+void check_bytes(void const *const expected, size_t const expected_size,
+                        void const *const actual, size_t const actual_size)
+{
+  assert(expected_size == actual_size);
+
+  Reader expected_reader, actual_reader;
+  assert(reader_mem_init(&expected_reader, expected, expected_size));
+  assert(reader_mem_init(&actual_reader, actual, actual_size));
+
+  for (size_t i = 0; i < expected_size; ++i)
+  {
+    assert(reader_fgetc(&expected_reader) == reader_fgetc(&actual_reader));
+  }
+  assert(reader_fgetc(&expected_reader) == EOF);
+  assert(reader_fgetc(&actual_reader) == EOF);
+  assert(!reader_ferror(&expected_reader));
+  assert(!reader_ferror(&actual_reader));
+  reader_destroy(&expected_reader);
+  reader_destroy(&actual_reader);
+}
+
+void check_round_trip(void const *const source, size_t const source_size,
+                      ToSpritesFn *const to_sprites,
+                      FromSpritesFn *const from_sprites,
+                      _Optional PrepareContextFn *const prepare_context,
+                      ScanSpritesContext *const context,
+                      void *const sprites, size_t const sprites_capacity,
+                      void *const result, size_t const result_capacity)
+{
+  Reader reader;
+  Writer writer;
+
+  assert(reader_mem_init(&reader, source, source_size));
+  assert(writer_mem_init(&writer, sprites, sprites_capacity));
+  assert(to_sprites(&reader, &writer) == SFError_OK);
+  long int const sprites_size = finish_writer(&writer);
+  reader_destroy(&reader);
+
+  memset(context, 0xa5, sizeof(*context));
+  assert(reader_mem_init(&reader, sprites, (size_t)sprites_size));
+  assert(scan_sprite_file(&reader, context) == SFError_OK);
+  reader_destroy(&reader);
+  if (prepare_context)
+  {
+    prepare_context(context);
+  }
+
+  assert(reader_mem_init(&reader, sprites, (size_t)sprites_size));
+  assert(writer_mem_init(&writer, result, result_capacity));
+  assert(from_sprites(&reader, &writer, context) == SFError_OK);
+  long int const result_size = finish_writer(&writer);
+  reader_destroy(&reader);
+
+  check_bytes(source, source_size, result, (size_t)result_size);
+}

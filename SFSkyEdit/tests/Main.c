@@ -79,6 +79,8 @@ int main(int argc, char *argv[])
     { "Editor selection", EditorSelection_tests },
     { "In-place colour edits", BandEdit_tests },
     { "Insert plain colours", PlainInsert_tests },
+    { "Insert gradients", GradientInsert_tests },
+    { "Insert skies", SkyInsert_tests },
     { "Editor", Editor_tests },
     { "Sky settings", SkySettings_tests },
     { "Delete colours", Delete_tests },

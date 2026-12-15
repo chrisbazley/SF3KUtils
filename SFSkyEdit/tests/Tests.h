@@ -12,6 +12,8 @@ void SkySettings_tests(void);
 void Delete_tests(void);
 void BandEdit_tests(void);
 void PlainInsert_tests(void);
+void GradientInsert_tests(void);
+void SkyInsert_tests(void);
 void Editor_tests(void);
 void App_tests(void);
 

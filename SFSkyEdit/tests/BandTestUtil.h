@@ -25,6 +25,7 @@ void check_one_block(Editor *const editor, int const cpos,
 void check_plain_blocks_after_replace(Editor *const editor,
   int const ins, int const dsize, int const isize, SkyColour (* const getter)(int));
 void pal_init(PaletteEntry (*const pal)[NumColours]);
+SkyColour get_valid_colour(int const n);
 SkyColour get_plain_colour(int const n);
 
 void check_plain_blocks_after_insert(Editor *const editor,

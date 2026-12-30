@@ -241,8 +241,6 @@ static void test16(void)
   edit_sky_destroy(&edit_sky);
 }
 
-/* SDCC bug #4354 passes the wrong struct value during redo on Z80. */
-#ifndef __SDCC_z80
 static void test17(void)
 {
   /* Interpolate selection */
@@ -287,7 +285,6 @@ static void test17(void)
     edit_sky_destroy(&edit_sky);
   }
 }
-#endif
 
 static void test18(void)
 {
@@ -423,9 +420,7 @@ void BandEdit_tests(void)
     { "Set plain at caret", test14 },
     { "Set plain selection", test15 },
     { "Interpolate at caret", test16 },
-#ifndef __SDCC_z80
     { "Interpolate selection", test17 },
-#endif
     { "Smooth at caret", test18 },
     { "Smooth selection", test19 },
   };

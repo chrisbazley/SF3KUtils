@@ -1,0 +1,78 @@
+name: Scratch SDCC BandEdit comparison
+
+on:
+  push:
+    branches: [test-sdcc-r17695-band-edit]
+
+permissions:
+  contents: read
+
+jobs:
+  band-edit:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [17461, 17695]
+    name: SDCC r${{ matrix.revision }} Z80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chrisbazley/strb_t/.github/actions/setup-sdcc@432ddee68dc17eee97da6066255a19c85ad04736
+        if: matrix.revision == 17461
+      - name: Install r17695
+        if: matrix.revision == 17695
+        shell: bash
+        run: |
+          archive="$RUNNER_TEMP/sdcc-aarch64.tar.bz2"
+          curl --fail --location --retry 3 --max-time 180 \
+            "https://downloads.sourceforge.net/project/sdcc/snapshot_builds/aarch64-linux-gnu/sdcc-snapshot-aarch64-linux-gnu-20261229-17695-alecto.tar.bz2" --output "$archive"
+          echo "569b1bf37b9fc36f5235373bcdbcaa21bc51134c76b4529b162e8650d5e19c1c  $archive" | sha256sum --check
+          tar --no-same-owner -xjf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/sdcc/bin" >> "$GITHUB_PATH"
+      - name: Verify compiler
+        shell: bash
+        run: |
+          sdcc --version | tee "$RUNNER_TEMP/sdcc-version.txt"
+          grep -E 'TD-.*#${{ matrix.revision }}([^0-9]|$)' "$RUNNER_TEMP/sdcc-version.txt"
+          sdcc --help > "$RUNNER_TEMP/sdcc-help.txt"
+          grep -F -- --strictaliasing "$RUNNER_TEMP/sdcc-help.txt"
+          probe=$(mktemp -d)
+          printf 'int *probe(void) { return 0; }\n' > "$probe/probe.c"
+          sdcc -mz80 --strictaliasing --enable-warning 378 -S "$probe/probe.c" -o "$probe/probe.asm" > "$probe/diagnostics" 2>&1
+          grep -F 'warning 378:' "$probe/diagnostics"
+      - name: Configure Z80
+        env:
+          CFLAGS: -mz80 --std-c99 --strictaliasing --enable-warning 378
+        run: |
+          cmake -S . -B build-sdcc -DCMAKE_SYSTEM_NAME=Generic \
+            -DCMAKE_SYSTEM_PROCESSOR=z80 -DCMAKE_C_COMPILER=sdcc \
+            -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY -DUSE_OPTIONAL=ON
+      - name: Build and run focused BandEdit test
+        run: |
+          cmake --build build-sdcc --target SFSkyBandEditTests --parallel 2
+          ctest --test-dir build-sdcc -R '^SFSkyBandEditTests$' --no-tests=error --output-on-failure -V
+          grep -F 'Test 4/6 : Interpolate selection' build-sdcc/SFSkyEdit/tests/SFSkyBandEditTests-output.log
+          grep -F 'Test 6/6 : Smooth selection' build-sdcc/SFSkyEdit/tests/SFSkyBandEditTests-output.log
+          grep -Fx 'CBUTIL TEST PASS' build-sdcc/SFSkyEdit/tests/SFSkyBandEditTests-output.log
+      - name: Verify remaining Z80 suites
+        if: matrix.revision == 17695
+        run: |
+          cmake --build build-sdcc --parallel 2
+          ctest --test-dir build-sdcc --no-tests=error --output-on-failure
+      - name: Upload logs and linker maps
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdcc-r${{ matrix.revision }}-band-edit
+          path: |
+            build-sdcc/SFColours/tests/*-output.log
+            build-sdcc/SFColours/tests/*-simulator.log
+            build-sdcc/SFColours/tests/*.map
+            build-sdcc/SFSkyEdit/tests/*-output.log
+            build-sdcc/SFSkyEdit/tests/*-simulator.log
+            build-sdcc/SFSkyEdit/tests/*.map
+            build-sdcc/SFToSpr/tests/*-output.log
+            build-sdcc/SFToSpr/tests/*-simulator.log
+            build-sdcc/SFToSpr/tests/*.map
+          if-no-files-found: ignore

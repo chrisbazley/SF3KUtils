@@ -568,6 +568,34 @@ static void test77(void)
   edit_sky_destroy(&edit_sky);
 }
 
+static void test_render_offset_extreme_stars_height(void)
+{
+  EditSky edit_sky;
+  edit_sky_init(&edit_sky, NULL, NULL, NULL, NULL);
+
+  assert(edit_sky_set_render_offset(&edit_sky, 1) == EditResult_Changed);
+  assert(edit_sky_set_stars_height(&edit_sky, MinStarsHeight) == EditResult_Changed);
+  assert(edit_sky_add_render_offset(&edit_sky, -1) == EditResult_Changed);
+  assert(sky_get_render_offset(edit_sky_get_sky(&edit_sky)) == 0);
+  assert(sky_get_stars_height(edit_sky_get_sky(&edit_sky)) == MinStarsHeight + 1);
+
+  assert(edit_sky_set_stars_height(&edit_sky, 0) == EditResult_Changed);
+  assert(edit_sky_add_render_offset(&edit_sky, 1) == EditResult_Changed);
+  assert(sky_get_render_offset(edit_sky_get_sky(&edit_sky)) == 1);
+  assert(sky_get_stars_height(edit_sky_get_sky(&edit_sky)) == -1);
+
+  assert(edit_sky_set_stars_height(&edit_sky, MinStarsHeight) == EditResult_Changed);
+  assert(edit_sky_add_render_offset(&edit_sky, 1) == EditResult_Changed);
+  assert(sky_get_render_offset(edit_sky_get_sky(&edit_sky)) == 2);
+  assert(sky_get_stars_height(edit_sky_get_sky(&edit_sky)) == MinStarsHeight);
+
+  assert(edit_sky_set_stars_height(&edit_sky, MaxStarsHeight) == EditResult_Changed);
+  assert(edit_sky_add_render_offset(&edit_sky, -1) == EditResult_Changed);
+  assert(sky_get_render_offset(edit_sky_get_sky(&edit_sky)) == 1);
+  assert(sky_get_stars_height(edit_sky_get_sky(&edit_sky)) == MaxStarsHeight);
+  edit_sky_destroy(&edit_sky);
+}
+
 void SkySettings_tests(void)
 {
   static const EditorTest unit_tests[] =
@@ -577,6 +605,7 @@ void SkySettings_tests(void)
     { "Add render offset", test75 },
     { "Set render offset (no callback)", test76 },
     { "Set stars height (no callback)", test77 },
+    { "Add render offset near star height limits", test_render_offset_extreme_stars_height },
   };
 
   run_editor_tests(unit_tests, ARRAY_SIZE(unit_tests));

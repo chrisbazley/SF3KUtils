@@ -80,12 +80,13 @@
 #endif
 
 
+#define ErrNum_ToSaveDrag 0x80b633
+#define ErrNum_LockedFile 0x131c3
+
 /* Constant numeric values */
 enum
 {
   KnownWimpVersion  = 310,
-  ErrNum_ToSaveDrag = 0x80b633,
-  ErrNum_LockedFile = 0x131c3,
   MaxTaskNameLen    = 31,
   MinWimpVersion    = 321, /* Earliest version of window manager to support
                              Wimp_ReportError extensions */

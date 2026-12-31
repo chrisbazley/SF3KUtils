@@ -5,7 +5,7 @@ FetchContent_Declare(Stream GIT_REPOSITORY https://github.com/chrisbazley/Stream
 FetchContent_Declare(CBDebug GIT_REPOSITORY https://github.com/chrisbazley/CBDebugLib.git
     GIT_TAG main SOURCE_SUBDIR unused-on-z80)
 FetchContent_Declare(CBOS GIT_REPOSITORY https://github.com/chrisbazley/CBOSLib.git
-    GIT_TAG 873309c04404dcf1b833faaafe6c183e4293b31f SOURCE_SUBDIR unused-on-z80)
+    GIT_TAG bdd7ac0edbdfb3dde7d3e7ae543a71f6b8081abb SOURCE_SUBDIR unused-on-z80)
 FetchContent_MakeAvailable(Stream CBDebug CBOS)
 
 add_library(SF3KPalette STATIC "${cbos_SOURCE_DIR}/PalEntry.c")

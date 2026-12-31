@@ -31,11 +31,11 @@ function(sf3k_use_sdcc_assert target visibility)
 endfunction()
 
 FetchContent_Declare(CB GIT_REPOSITORY https://github.com/chrisbazley/CBLibrary.git
-    GIT_TAG 640086f4b8dd3aa6c66550e8a2b6f58e6c17ed8b SOURCE_SUBDIR unused-on-z80)
+    GIT_TAG 99f6b8cb7e01814e14180c342c1ba47754464557 SOURCE_SUBDIR unused-on-z80)
 FetchContent_Declare(CBPseudo GIT_REPOSITORY https://github.com/chrisbazley/CBPseudoLib.git
-    GIT_TAG 089f656a2d05e34a53924e74f7f00240faf9b047 SOURCE_SUBDIR unused-on-z80)
+    GIT_TAG fd18b2bd6c3337e85359d4c380fe8a813d464ca7 SOURCE_SUBDIR unused-on-z80)
 FetchContent_Declare(OptionalAcornC GIT_REPOSITORY https://github.com/chrisbazley/OptionalAcornC.git
-    GIT_TAG 1f827bd0eab2999611b24c600e2d5a083c524c94)
+    GIT_TAG e74d4fcd3af38bdeda762efe6ee79a824c3add61)
 FetchContent_Declare(SF3K GIT_REPOSITORY https://github.com/chrisbazley/SF3KLib.git
     GIT_TAG main SOURCE_SUBDIR unused-on-z80)
 FetchContent_MakeAvailable(CB CBPseudo OptionalAcornC SF3K)

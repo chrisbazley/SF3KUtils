@@ -8,7 +8,6 @@ function(sf3k_add_sdcc_test target entry library source)
     FetchContent_GetProperties(CBUtil)
     add_executable(${target} "${source}" "${cbutil_SOURCE_DIR}/tests/sdcc/runtime.c")
     target_compile_definitions(${target} PRIVATE TEST_FUNCTION=${entry})
-    target_compile_options(${target} PRIVATE -UNDEBUG)
     target_link_libraries(${target} PRIVATE ${library})
     set(timeout 60)
     if(ARGC GREATER 4)
@@ -21,13 +20,13 @@ function(sf3k_add_sdcc_test target entry library source)
     set_tests_properties(${target} PROPERTIES TIMEOUT "${ctest_timeout}")
 endfunction()
 
-# Load Debug.h before applying the shared Z80 assertion override.
+# Find the shared compact <assert.h> normally, so source files can change NDEBUG.
 function(sf3k_use_sdcc_assert target visibility)
-    FetchContent_GetProperties(CBDebug)
     FetchContent_GetProperties(CBUtil)
+    target_include_directories(${target} BEFORE ${visibility} "${cbutil_SOURCE_DIR}/tests/sdcc")
+    # The Z80 library does not declare abort; the shared runtime supplies it.
     target_compile_options(${target} ${visibility}
-        "-Wp-include,${cbdebug_SOURCE_DIR}/Debug.h"
-        "-Wp-include,${cbutil_SOURCE_DIR}/tests/sdcc/compat.h"
+        "-Wp-include,${cbutil_SOURCE_DIR}/tests/sdcc/runtime.h"
         "SHELL:--disable-warning 126")
 endfunction()
 

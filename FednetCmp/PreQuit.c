@@ -17,6 +17,7 @@
  *  along with this program; if not, write to the Free Software
  *  Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
+#include <stdint.h>
 
 #include "stdlib.h"
 #include <string.h>
@@ -59,7 +60,7 @@ static int quit_sender, window_handle;
 /* ----------------------------------------------------------------------- */
 /*                         Private functions                               */
 
-static int about_to_be_shown(int const event_code, ToolboxEvent *const event,
+static int about_to_be_shown(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == Quit_AboutToBeShown);
@@ -75,7 +76,7 @@ static int about_to_be_shown(int const event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int quit(int const event_code, ToolboxEvent *const event,
+static int quit(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == Quit_Quit);
@@ -135,7 +136,7 @@ void PreQuit_initialise(ObjectId id)
 {
   static const struct
   {
-    int                  event_code;
+    int32_t              event_code;
     ToolboxEventHandler *handler;
   }
   tb_handlers[] =

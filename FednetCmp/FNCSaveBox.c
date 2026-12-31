@@ -19,6 +19,7 @@
  */
 
 /* ANSI library files */
+#include <stdint.h>
 #include <assert.h>
 
 /* RISC OS library files */
@@ -55,7 +56,7 @@ enum
 /* ----------------------------------------------------------------------- */
 /*                         Private functions                               */
 
-static int dialogue_completed(int const event_code, ToolboxEvent *const event,
+static int dialogue_completed(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == SaveAs_DialogueCompleted);

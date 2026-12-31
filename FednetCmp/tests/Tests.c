@@ -399,7 +399,7 @@ static void dispatch_event(int const event_code, WimpPollBlock *poll_block)
   switch (event_code)
   {
     case Wimp_EToolboxEvent:
-      DEBUGF(" (Toolbox event 0x%x)", ((ToolboxEvent *)poll_block)->hdr.event_code);
+      DEBUGF(" (Toolbox event 0x%" PRIx32 ")", ((ToolboxEvent *)poll_block)->hdr.event_code);
       break;
 
     case Wimp_EUserMessage:

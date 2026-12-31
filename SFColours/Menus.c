@@ -19,6 +19,7 @@
  */
 
 /* ISO library files */
+#include <stdint.h>
 #include <assert.h>
 
 /* RISC OS library files */
@@ -73,7 +74,7 @@ ObjectId EditMenu_sharedid = NULL_ObjectId,
 /* ----------------------------------------------------------------------- */
 /*                         Private functions                               */
 
-static int root_menu_show_handler(int const event_code, ToolboxEvent *const event,
+static int root_menu_show_handler(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   NOT_USED(handle);
@@ -96,7 +97,7 @@ static int root_menu_show_handler(int const event_code, ToolboxEvent *const even
 
 /* ----------------------------------------------------------------------- */
 
-static int effect_submenu_handler(int const event_code, ToolboxEvent *const event,
+static int effect_submenu_handler(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == Menu_SubMenu);
@@ -126,7 +127,7 @@ static int effect_submenu_handler(int const event_code, ToolboxEvent *const even
 
 /* ----------------------------------------------------------------------- */
 
-static int edit_menu_show_handler(int const event_code, ToolboxEvent *const event,
+static int edit_menu_show_handler(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   NOT_USED(handle);
@@ -144,7 +145,7 @@ static int edit_menu_show_handler(int const event_code, ToolboxEvent *const even
 
 /* ----------------------------------------------------------------------- */
 
-static int effect_menu_show_handler(int const event_code, ToolboxEvent *const event,
+static int effect_menu_show_handler(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == Menu_AboutToBeShown);
@@ -233,7 +234,7 @@ void EffectMenu_initialise(ObjectId id)
   EffectMenu_sharedid = id;
   static const struct
   {
-    int event_code;
+    int32_t event_code;
     ToolboxEventHandler *handler;
   }
   tb_handlers[] =

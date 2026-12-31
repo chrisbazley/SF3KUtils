@@ -19,6 +19,7 @@
  */
 
 /* ANSI library files */
+#include <stdint.h>
 #include <stddef.h>
 #include "stdlib.h"
 #include <stdbool.h>
@@ -281,7 +282,7 @@ static int dataload_message(WimpMessage *const message, void *const handle)
  * Toolbox event handlers
  */
 
-static int actionbutton_selected(const int event_code, ToolboxEvent *const event,
+static int actionbutton_selected(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const ActionButtonSelectedEvent * const abse = (ActionButtonSelectedEvent *)event;
@@ -308,7 +309,7 @@ static int actionbutton_selected(const int event_code, ToolboxEvent *const event
 
 /* ----------------------------------------------------------------------- */
 
-static int save_to_file(const int event_code, ToolboxEvent *const event,
+static int save_to_file(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   NOT_USED(event_code);
@@ -319,7 +320,7 @@ static int save_to_file(const int event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int fill_buffer(int const event_code, ToolboxEvent *const event,
+static int fill_buffer(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   NOT_USED(event_code);

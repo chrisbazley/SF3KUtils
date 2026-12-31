@@ -215,7 +215,7 @@ static int quit_msg(WimpMessage *const message, void *const handle)
 
 /* ----------------------------------------------------------------------- */
 
-static int misc_tb_event(int const event_code, ToolboxEvent *const event,
+static int misc_tb_event(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   /* Handles non-object-specific client allocated toolbox events */
@@ -307,7 +307,7 @@ static int compare_init_info(const void *const key, const void *const element)
 
 /* ----------------------------------------------------------------------- */
 
-static int object_auto_created(int const event_code, ToolboxEvent *const event,
+static int object_auto_created(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   /* Catch auto-created objects and initialise handlers etc. */
@@ -428,7 +428,7 @@ static int object_auto_created(int const event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int toolbox_error(int const event_code, ToolboxEvent *const event,
+static int toolbox_error(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const ToolboxErrorEvent * const totee = (ToolboxErrorEvent *)event;
@@ -467,7 +467,7 @@ void initialise(void)
 
   static const struct
   {
-    int                  event_code;
+    int32_t              event_code;
     ToolboxEventHandler *handler;
   }
   tb_handlers[] =
@@ -517,7 +517,8 @@ void initialise(void)
    * register ourselves with the Toolbox.
    */
   static IdBlock id_block;
-  int toolbox_events = 0, task_handle;
+  int32_t toolbox_events = 0;
+  int task_handle;
 
   _Optional const _kernel_oserror *e = toolbox_initialise(
      0, KnownWimpVersion, wimp_messages, &toolbox_events,

@@ -19,6 +19,7 @@
  */
 
 /* ANSI library files */
+#include <stdint.h>
 #include <assert.h>
 #include "stdlib.h"
 #include <string.h>
@@ -164,7 +165,7 @@ static int data_open_msg(WimpMessage *const message, void *const handle)
 
 /* ----------------------------------------------------------------------- */
 
-static int misc_tb_event(const int event_code, ToolboxEvent *const event,
+static int misc_tb_event(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   /* Handles non-object-specific client allocated toolbox events */
@@ -211,7 +212,7 @@ static int compare_init_info(const void *const key, const void *const element)
 
 /* ----------------------------------------------------------------------- */
 
-static int object_auto_created(const int event_code, ToolboxEvent *const event,
+static int object_auto_created(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   /* Catch auto-created objects and initialise handlers etc. */
@@ -273,7 +274,7 @@ static int object_auto_created(const int event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int toolbox_error(const int event_code, ToolboxEvent *const event,
+static int toolbox_error(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const ToolboxErrorEvent * const totee = (ToolboxErrorEvent *)event;
@@ -324,7 +325,7 @@ void initialise(void)
 
   static const struct
   {
-    int                  event_code;
+    int32_t              event_code;
     ToolboxEventHandler *handler;
   }
   tb_handlers[] =
@@ -375,7 +376,7 @@ void initialise(void)
    */
   static IdBlock id_block;
   static MessagesFD mfd;
-  int toolbox_events = 0;
+  int32_t toolbox_events = 0;
 
   _Optional const _kernel_oserror *e = toolbox_initialise(
     0, KnownWimpVersion, wimp_messages, &toolbox_events,

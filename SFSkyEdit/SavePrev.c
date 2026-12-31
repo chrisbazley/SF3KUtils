@@ -19,6 +19,7 @@
  */
 
 /* ISO library files */
+#include <stdint.h>
 #include "stdlib.h"
 #include <stddef.h>
 #include <string.h>
@@ -65,7 +66,7 @@ static _Optional strb_t *ss_file_name = NULL;
 /* ----------------------------------------------------------------------- */
 /*                         Private functions                               */
 
-static int about_to_be_shown(int const event_code, ToolboxEvent *const event,
+static int about_to_be_shown(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == SaveAs_AboutToBeShown);
@@ -93,7 +94,7 @@ static int about_to_be_shown(int const event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int save_to_file(int const event_code, ToolboxEvent *const event,
+static int save_to_file(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   SaveAsSaveToFileEvent * const sastfe = (SaveAsSaveToFileEvent *)event;
@@ -133,7 +134,7 @@ static int save_to_file(int const event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int fill_buffer(int const event_code, ToolboxEvent *const event,
+static int fill_buffer(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const SaveAsFillBufferEvent * const safbe = (SaveAsFillBufferEvent *)event;
@@ -204,7 +205,7 @@ void SavePrev_initialise(ObjectId const id)
 {
   static const struct
   {
-    int event_code;
+    int32_t event_code;
     ToolboxEventHandler *handler;
   }
   tbox_handlers[] =

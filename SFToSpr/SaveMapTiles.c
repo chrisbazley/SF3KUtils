@@ -19,6 +19,7 @@
  */
 
 /* ANSI library files */
+#include <stdint.h>
 #include "stdlib.h"
 #include <stdbool.h>
 #include <assert.h>
@@ -379,7 +380,7 @@ static int dataload_message(WimpMessage *const message,
  * Toolbox event handlers
  */
 
-static int numberrange_value_changed(const int event_code, ToolboxEvent *const event,
+static int numberrange_value_changed(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const NumberRangeValueChangedEvent * const nrvce =
@@ -412,7 +413,7 @@ static int numberrange_value_changed(const int event_code, ToolboxEvent *const e
 
 /* ----------------------------------------------------------------------- */
 
-static int actionbutton_selected(const int event_code, ToolboxEvent *const event,
+static int actionbutton_selected(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const ActionButtonSelectedEvent * const abse = (ActionButtonSelectedEvent *)event;
@@ -439,7 +440,7 @@ static int actionbutton_selected(const int event_code, ToolboxEvent *const event
 
 /* ----------------------------------------------------------------------- */
 
-static int save_to_file(const int event_code, ToolboxEvent *const event,
+static int save_to_file(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == SaveAs_SaveToFile);
@@ -450,7 +451,7 @@ static int save_to_file(const int event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int fill_buffer(int const event_code, ToolboxEvent *const event,
+static int fill_buffer(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == SaveAs_FillBuffer);

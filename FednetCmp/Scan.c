@@ -778,7 +778,7 @@ static SchedulerTime do_scan_idle(void *const handle, SchedulerTime new_time,
 
 /* ----------------------------------------------------------------------- */
 
-static int actionbutton_selected(int const event_code, ToolboxEvent *const event,
+static int actionbutton_selected(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   ScanData *const scan_data = handle;

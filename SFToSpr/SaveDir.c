@@ -19,6 +19,7 @@
  */
 
 /* ANSI library files */
+#include <stdint.h>
 #include "strb.h"
 #include "OSFSCntrl.h"
 #include <assert.h>
@@ -92,7 +93,7 @@ static void destroy_savedir(SFTSaveBox *savebox)
  * Toolbox event handlers
  */
 
-static int actionbutton_selected(const int event_code, ToolboxEvent *const event,
+static int actionbutton_selected(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const ActionButtonSelectedEvent * const abse = (ActionButtonSelectedEvent *)event;
@@ -120,7 +121,7 @@ static int actionbutton_selected(const int event_code, ToolboxEvent *const event
 
 /* ----------------------------------------------------------------------- */
 
-static int save_to_file(const int event_code, ToolboxEvent *const event,
+static int save_to_file(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   SaveAsSaveToFileEvent * const sastfe = (SaveAsSaveToFileEvent *)event;

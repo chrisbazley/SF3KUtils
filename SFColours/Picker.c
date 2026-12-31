@@ -19,6 +19,7 @@
  */
 
 /* ISO library files */
+#include <stdint.h>
 #include <stddef.h>
 #include <assert.h>
 
@@ -52,7 +53,7 @@ ObjectId Picker_sharedid = NULL_ObjectId;
 /* ----------------------------------------------------------------------- */
 /*                         Private functions                               */
 
-static int selhandler(int const event_code, ToolboxEvent *const event,
+static int selhandler(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const Pal256ColourSelectedEvent * const pcse = (Pal256ColourSelectedEvent *)event;

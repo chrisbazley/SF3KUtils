@@ -23,7 +23,7 @@
 #include "stdlib.h"
 #include <string.h>
 #include <signal.h>
-#include <stdint.h>
+#include <inttypes.h>
 
 /* RISC OS library files */
 #include "kernel.h"
@@ -80,12 +80,13 @@
 #endif
 
 
+#define ErrNum_ToSaveDrag 0x80b633
+#define ErrNum_LockedFile 0x131c3
+
 /* Constant numeric values */
 enum
 {
   KnownWimpVersion  = 310,
-  ErrNum_ToSaveDrag = 0x80b633,
-  ErrNum_LockedFile = 0x131c3,
   MaxTaskNameLen    = 31,
   MinWimpVersion    = 321, /* Earliest version of window manager to support
                              Wimp_ReportError extensions */
@@ -439,7 +440,7 @@ static int toolbox_error(int32_t const event_code, ToolboxEvent *const event,
   NOT_USED(id_block);
   NOT_USED(handle);
 
-  DEBUGF("Toolbox error %x '%s'\n", totee->errnum, totee->errmess);
+  DEBUGF("Toolbox error %" PRId32 " '%s'\n", totee->errnum, totee->errmess);
 
   /* "To save drag..." or "locked file" are not serious errors */
   if (totee->errnum == ErrNum_ToSaveDrag || totee->errnum == ErrNum_LockedFile)

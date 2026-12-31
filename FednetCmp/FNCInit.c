@@ -19,7 +19,7 @@
  */
 
 /* ANSI library files */
-#include <stdint.h>
+#include <inttypes.h>
 #include "strb.h"
 #include "OSFSCntrl.h"
 #include <assert.h>
@@ -297,7 +297,7 @@ static int toolbox_error(int32_t const event_code, ToolboxEvent *const event,
   NOT_USED(id_block);
   NOT_USED(handle);
 
-  DEBUG("Toolbox error %x '%s'", totee->errnum, totee->errmess);
+  DEBUG("Toolbox error %" PRId32 " '%s'", totee->errnum, totee->errmess);
 
   /* "To save drag..." or "locked file" are not serious errors */
   if (totee->errnum == 0x80b633 ||

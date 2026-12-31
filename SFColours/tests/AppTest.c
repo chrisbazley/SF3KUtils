@@ -1237,7 +1237,7 @@ static void dispatch_event_internal(int event_code, WimpPollBlock *poll_block,
     case Wimp_EUserMessage:
     case Wimp_EUserMessageRecorded:
     case Wimp_EUserMessageAcknowledge:
-      DEBUGF(" (action %d)", ((WimpMessage *)poll_block)->hdr.action_code);
+      DEBUGF(" (action %" PRId32 ")", ((WimpMessage *)poll_block)->hdr.action_code);
       break;
 
     default:
@@ -3923,7 +3923,7 @@ static void test40(void)
   check_object_cols_file(TEST_DATA_OUT, colour_black);
 }
 
-static void check_not_sent(int action_code)
+static void check_not_sent(int32_t action_code)
 {
   unsigned int count = pseudo_wimp_get_message_count();
   while (count-- > 0)

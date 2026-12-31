@@ -21,10 +21,10 @@ FetchContent_Declare(strb GIT_REPOSITORY https://github.com/chrisbazley/strb_t.g
 FetchContent_Declare(CBUtil GIT_REPOSITORY https://github.com/chrisbazley/CBUtilLib.git GIT_TAG main)
 FetchContent_Declare(CBOS GIT_REPOSITORY https://github.com/chrisbazley/CBOSLib.git
     GIT_TAG 174943e76b91198f2789cd1cb9bafe5dfe3b361a)
-FetchContent_Declare(CB GIT_REPOSITORY https://github.com/chrisbazley/CBLibrary.git GIT_TAG 020d8ec215968103b6503e67ed37086c305eed19)
+FetchContent_Declare(CB GIT_REPOSITORY https://github.com/chrisbazley/CBLibrary.git GIT_TAG 640086f4b8dd3aa6c66550e8a2b6f58e6c17ed8b)
 FetchContent_Declare(CBDebug GIT_REPOSITORY https://github.com/chrisbazley/CBDebugLib.git GIT_TAG main)
-FetchContent_Declare(CBPseudo GIT_REPOSITORY https://github.com/chrisbazley/CBPseudoLib.git GIT_TAG f80081bc3ae24d715acd2c31dfad0a8b154c2863)
-FetchContent_Declare(OptionalAcornC GIT_REPOSITORY https://github.com/chrisbazley/OptionalAcornC.git GIT_TAG 6ea3cc03595c2304ed7fe45b50e3b1cb42eb4a40)
+FetchContent_Declare(CBPseudo GIT_REPOSITORY https://github.com/chrisbazley/CBPseudoLib.git GIT_TAG 089f656a2d05e34a53924e74f7f00240faf9b047)
+FetchContent_Declare(OptionalAcornC GIT_REPOSITORY https://github.com/chrisbazley/OptionalAcornC.git GIT_TAG 1f827bd0eab2999611b24c600e2d5a083c524c94)
 FetchContent_Declare(SF3K GIT_REPOSITORY https://github.com/chrisbazley/SF3KLib.git GIT_TAG main)
 
 FetchContent_MakeAvailable(strb CBUtil CB CBDebug CBPseudo OptionalAcornC SF3K)

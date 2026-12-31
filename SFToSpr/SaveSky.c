@@ -19,7 +19,7 @@
  */
 
 /* ANSI library files */
-#include <stdint.h>
+#include <inttypes.h>
 #include <stddef.h>
 #include "stdlib.h"
 #include <stdbool.h>
@@ -207,7 +207,7 @@ static int datasave_message(WimpMessage *const message, void *const handle)
   assert(message->hdr.action_code == Wimp_MDataSave);
   assert(handle != NULL);
 
-  DEBUG("Received a message of type %d (ref. %d in reply to %d)",
+  DEBUG("Received a message of type %" PRId32 " (ref. %d in reply to %d)",
         message->hdr.action_code, message->hdr.my_ref, message->hdr.your_ref);
 
   DEBUG("Window handle is %d", message->data.data_save.destination_window);
@@ -241,7 +241,7 @@ static int dataload_message(WimpMessage *const message, void *const handle)
   assert(message->hdr.action_code == Wimp_MDataLoad);
   assert(handle != NULL);
 
-  DEBUG("Received a message of type %d (ref. %d in reply to %d)",
+  DEBUG("Received a message of type %" PRId32 " (ref. %d in reply to %d)",
         message->hdr.action_code, message->hdr.my_ref, message->hdr.your_ref);
 
   DEBUG("Window handle is %d", message->data.data_load.destination_window);

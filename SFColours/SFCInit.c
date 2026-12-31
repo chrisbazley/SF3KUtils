@@ -405,7 +405,7 @@ static void simple_exit(const _kernel_oserror *e)
 
 void initialise(void)
 {
-  static int wimp_messages[] = {
+  static int32_t wimp_messages[] = {
         Wimp_MDataSave, Wimp_MDataSaveAck, Wimp_MDataLoad, Wimp_MDataLoadAck,
         Wimp_MRAMFetch, Wimp_MRAMTransmit,
         Wimp_MModeChange, Wimp_MPaletteChange, Wimp_MToolsChanged,
@@ -436,7 +436,7 @@ void initialise(void)
   };
   static const struct
   {
-    int                 msg_no;
+    int32_t             msg_no;
     WimpMessageHandler *handler;
   }
   msg_handlers[] =

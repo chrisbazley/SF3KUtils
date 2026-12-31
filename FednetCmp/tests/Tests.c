@@ -405,7 +405,7 @@ static void dispatch_event(int const event_code, WimpPollBlock *poll_block)
     case Wimp_EUserMessage:
     case Wimp_EUserMessageRecorded:
     case Wimp_EUserMessageAcknowledge:
-      DEBUGF(" (action %d)", ((WimpMessage *)poll_block)->hdr.action_code);
+      DEBUGF(" (action %" PRId32 ")", ((WimpMessage *)poll_block)->hdr.action_code);
       break;
 
     default:

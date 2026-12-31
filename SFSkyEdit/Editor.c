@@ -1689,19 +1689,24 @@ EditResult edit_sky_add_render_offset(EditSky *const edit_sky, int offset)
 
   int stars_height = sky_get_stars_height(&edit_sky->sky);
   assert(stars_height >= MinStarsHeight);
-  assert(stars_height <= MaxRenderOffset);
+  assert(stars_height <= MaxStarsHeight);
 
-  if (offset > stars_height - MinStarsHeight)
+  /* Shift only the bound that could be crossed, so both the bound
+     calculation and the subsequent subtraction are representable. */
+  if (offset > 0 && stars_height < MinStarsHeight + offset)
   {
-    DEBUGF("Clamped offset %d\n", offset);
-    offset = stars_height - MinStarsHeight;
+    DEBUGF("Clamped stars height to %d\n", MinStarsHeight);
+    stars_height = MinStarsHeight;
   }
-  else if (offset < stars_height - MaxStarsHeight)
+  else if (offset < 0 && stars_height > MaxStarsHeight + offset)
   {
-    DEBUGF("Clamped offset %d\n", offset);
-    offset = stars_height - MaxStarsHeight;
+    DEBUGF("Clamped stars height to %d\n", MaxStarsHeight);
+    stars_height = MaxStarsHeight;
   }
-  stars_height -= offset;
+  else
+  {
+    stars_height -= offset;
+  }
   DEBUGF("Setting stars height %d\n", stars_height);
 
   _Optional EditRecord *const rec = make_undo_values(edit_sky, EditRecordType_AddRenderOffset);

@@ -6,6 +6,7 @@
 
 /* History:
   CJB: 14-Dec-26: Store sky header fields in their 32-bit file types.
+  CJB: 31-Dec-26: Define MinStarsHeight for use in preprocessing tests.
 */
 
 #ifndef SFSky_h
@@ -24,9 +25,11 @@ enum
   NPixelColours = 256,
   MinRenderOffset = 0,
   MaxRenderOffset = 3648,
-  MinStarsHeight = -32768,
   MaxStarsHeight = 3648,
 };
+
+/* A macro so callers can compare the bound with INT_MIN in #if. */
+#define MinStarsHeight (-32767 - 1)
 
 typedef unsigned char SkyColour;
 

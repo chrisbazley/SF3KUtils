@@ -20,10 +20,13 @@
 
 /* History:
   CJB: 14-Dec-26: Remove the unused RISC OS macro header.
+  CJB: 31-Dec-26: Omit the lower stars height assertion when int enforces
+                  the bound.
 */
 
 /* ISO library files */
 #include <stddef.h>
+#include <limits.h>
 #include <assert.h>
 #include <math.h>
 
@@ -252,7 +255,9 @@ int sky_get_stars_height(Sky const *const sky)
 void sky_set_stars_height(Sky *const sky, int stars_height)
 {
   assert(sky != NULL);
+#if INT_MIN < MinStarsHeight
   assert(stars_height >= MinStarsHeight);
+#endif
   assert(stars_height <= MaxStarsHeight);
 
   DEBUGF("Setting stars height %d in sky %p\n", stars_height, (void *)sky);

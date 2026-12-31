@@ -24,7 +24,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <assert.h>
-#include <stdint.h>
+#include <inttypes.h>
 
 /* RISC OS library files */
 #include "wimp.h"
@@ -758,7 +758,7 @@ static SchedulerTime do_scan_idle(void *const handle, SchedulerTime new_time,
     /* Copy the original error in case its buffer is recycled. */
     const _kernel_oserror error = *e;
 
-    DEBUGF("Error: 0x%x %s\n", error.errnum, error.errmess);
+    DEBUGF("Error: %" PRId32 " %s\n", error.errnum, error.errmess);
     assert(scan_data->phase != ScanStatus_Error);
     assert(scan_data->phase != ScanStatus_Paused);
     assert(scan_data->file_op == NULL);

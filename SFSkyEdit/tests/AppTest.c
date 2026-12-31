@@ -78,7 +78,7 @@ do { \
   _Optional const _kernel_oserror * const e = x; \
   if (e != NULL) \
   { \
-    DEBUGF("Error: 0x%x,%s %s:%d\n", e->errnum, e->errmess, __FILE__, __LINE__); \
+    DEBUGF("Error: %" PRId32 ",%s %s:%d\n", e->errnum, e->errmess, __FILE__, __LINE__); \
     abort(); \
   } \
 } \

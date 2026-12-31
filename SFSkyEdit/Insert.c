@@ -19,6 +19,7 @@
  */
 
 /* ISO library files */
+#include <stdint.h>
 #include <assert.h>
 #include "stdlib.h"
 #include "stdio.h"
@@ -119,7 +120,7 @@ static void reset_start_end(EditWin *const edit_win)
 
 /* ----------------------------------------------------------------------- */
 
-static int about_to_be_shown(int const event_code, ToolboxEvent *const event,
+static int about_to_be_shown(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == Window_AboutToBeShown);
@@ -194,7 +195,7 @@ static void update_plain_fill(bool sel)
 
 /* ----------------------------------------------------------------------- */
 
-static int radiobutton_state_changed(int const event_code,
+static int radiobutton_state_changed(int32_t const event_code,
   ToolboxEvent *const event, IdBlock *const id_block, void *const handle)
 {
   const RadioButtonStateChangedEvent * const rbsce =
@@ -225,7 +226,7 @@ static int radiobutton_state_changed(int const event_code,
 
 /* ----------------------------------------------------------------------- */
 
-static int popup_about_to_be_shown(int const event_code,
+static int popup_about_to_be_shown(int32_t const event_code,
   ToolboxEvent *const event, IdBlock *const id_block, void *const handle)
 {
   const PopUpAboutToBeShownEvent * const puatbse =
@@ -262,7 +263,7 @@ static int popup_about_to_be_shown(int const event_code,
 
 /* ----------------------------------------------------------------------- */
 
-static int actionbutton_selected(int const event_code,
+static int actionbutton_selected(int32_t const event_code,
   ToolboxEvent *const event, IdBlock *const id_block, void *const handle)
 {
   const ActionButtonSelectedEvent * const abse =
@@ -360,7 +361,7 @@ void Insert_initialise(ObjectId object)
 {
   static const struct
   {
-    int event_code;
+    int32_t event_code;
     ToolboxEventHandler *handler;
   }
   tbox_handlers[] =

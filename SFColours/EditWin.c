@@ -1057,7 +1057,7 @@ static int mouse_click(int const event_code, WimpPollBlock *const event,
 
 static bool create_view(ColMapFile *const file);
 
-static int misc_tb_event(int const event_code, ToolboxEvent *const event,
+static int misc_tb_event(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   EditWin *const edit_win = handle;

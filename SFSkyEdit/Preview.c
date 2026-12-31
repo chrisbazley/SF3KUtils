@@ -19,6 +19,7 @@
  */
 
 /* ISO library files */
+#include <stdint.h>
 #include <assert.h>
 #include "stdlib.h"
 #include "stdio.h"
@@ -358,7 +359,7 @@ void render_scene(const PreviewData *const preview_data)
 
 /* ----------------------------------------------------------------------- */
 
-static int slider_value_changed(int const event_code,
+static int slider_value_changed(int32_t const event_code,
   ToolboxEvent *const event, IdBlock *const id_block, void *const handle)
 {
   const SliderValueChangedEvent * const svce =
@@ -410,7 +411,7 @@ static int slider_value_changed(int const event_code,
 
 /* ----------------------------------------------------------------------- */
 
-static int h_numberrange_value_changed(int const event_code, ToolboxEvent *const event,
+static int h_numberrange_value_changed(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const NumberRangeValueChangedEvent * const nrvce =
@@ -460,7 +461,7 @@ static int h_numberrange_value_changed(int const event_code, ToolboxEvent *const
 
 /* ----------------------------------------------------------------------- */
 
-static int a_numberrange_value_changed(int const event_code,
+static int a_numberrange_value_changed(int32_t const event_code,
   ToolboxEvent *const event, IdBlock *const id_block, void *const handle)
 {
   const NumberRangeValueChangedEvent * const nrvce =
@@ -1089,7 +1090,7 @@ static void set_scale(PreviewData *const preview_data, int scale)
 
 /* -------------------------------------------------------------------------- */
 
-static int misc_tb_event(int const event_code, ToolboxEvent *const event,
+static int misc_tb_event(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   PreviewData *const preview_data = handle;

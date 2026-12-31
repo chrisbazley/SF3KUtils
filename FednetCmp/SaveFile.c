@@ -19,6 +19,7 @@
  */
 
 /* ANSI library files */
+#include <stdint.h>
 #include <assert.h>
 #include "stdlib.h"
 #include "stdio.h"
@@ -98,7 +99,7 @@ static void destroy_savefile(FNCSaveBox *const savebox)
  * Toolbox event handlers
  */
 
-static int save_to_file(int const event_code, ToolboxEvent *const event,
+static int save_to_file(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   SaveAsSaveToFileEvent * const sastfe = (SaveAsSaveToFileEvent *)event;
@@ -118,7 +119,7 @@ static int save_to_file(int const event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int fill_buffer(int const event_code, ToolboxEvent *const event,
+static int fill_buffer(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const SaveAsFillBufferEvent * const safbe = (SaveAsFillBufferEvent *)event;

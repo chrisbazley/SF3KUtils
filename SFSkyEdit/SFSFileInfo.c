@@ -19,6 +19,7 @@
  */
 
 /* ISO library files */
+#include <stdint.h>
 #include <assert.h>
 
 /* RISC OS library files */
@@ -45,7 +46,7 @@ ObjectId fileinfo_sharedid = NULL_ObjectId;
 /* ----------------------------------------------------------------------- */
 /*                         Private functions                               */
 
-static int about_to_be_shown(int const event_code, ToolboxEvent *const event,
+static int about_to_be_shown(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == FileInfo_AboutToBeShown);

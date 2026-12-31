@@ -19,6 +19,7 @@
  */
 
 /* ISO library files */
+#include <stdint.h>
 #include <assert.h>
 #include "stdio.h"
 #include <string.h>
@@ -118,7 +119,7 @@ int watch_caret(int const event_code, WimpPollBlock *const event,
 
 /* ----------------------------------------------------------------------- */
 
-int hand_back_caret(int const event_code, ToolboxEvent *const event,
+int hand_back_caret(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   /* Is our ancestor alive and not hidden? */

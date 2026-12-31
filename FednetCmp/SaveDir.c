@@ -19,6 +19,7 @@
  */
 
 /* ANSI library files */
+#include <stdint.h>
 #include "strb.h"
 #include "OSFSCntrl.h"
 #include <assert.h>
@@ -101,7 +102,7 @@ static void destroy_savedir(FNCSaveBox *const savebox)
  * Toolbox event handlers
  */
 
-static int radiobutton_state_changed(int const event_code,
+static int radiobutton_state_changed(int32_t const event_code,
   ToolboxEvent *const event, IdBlock *const id_block, void *const handle)
 {
   /* Handles greying/ungreying of filetype gadgets */
@@ -120,7 +121,7 @@ static int radiobutton_state_changed(int const event_code,
 
 /* ----------------------------------------------------------------------- */
 
-static int actionbutton_selected(int const event_code, ToolboxEvent *const event,
+static int actionbutton_selected(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const ActionButtonSelectedEvent * const abse = (ActionButtonSelectedEvent *)event;
@@ -167,7 +168,7 @@ static int actionbutton_selected(int const event_code, ToolboxEvent *const event
 
 /* ----------------------------------------------------------------------- */
 
-static int save_to_file(int const event_code, ToolboxEvent *const event,
+static int save_to_file(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   SaveAsSaveToFileEvent * const sastfe = (SaveAsSaveToFileEvent *)event;

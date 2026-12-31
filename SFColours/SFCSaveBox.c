@@ -19,6 +19,7 @@
  */
 
 /* ISO library files */
+#include <stdint.h>
 #include "strb.h"
 #include "OSFSCntrl.h"
 #include "stdlib.h"
@@ -52,7 +53,7 @@ ObjectId savebox_sharedid = NULL_ObjectId;
 /* ----------------------------------------------------------------------- */
 /*                         Private functions                               */
 
-static int save_about_to_be_shown(int const event_code, ToolboxEvent *const event,
+static int save_about_to_be_shown(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == SaveAs_AboutToBeShown);
@@ -93,7 +94,7 @@ static int save_about_to_be_shown(int const event_code, ToolboxEvent *const even
 
 /* ----------------------------------------------------------------------- */
 
-static int save_to_file(int const event_code, ToolboxEvent *const event,
+static int save_to_file(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   SaveAsSaveToFileEvent * const sastf = (SaveAsSaveToFileEvent *)event;
@@ -125,7 +126,7 @@ static int save_to_file(int const event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int save_completed(int const event_code, ToolboxEvent *const event,
+static int save_completed(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const SaveAsSaveCompletedEvent * const sasc = (SaveAsSaveCompletedEvent *)event;
@@ -167,7 +168,7 @@ void SaveFile_initialise(ObjectId id)
 {
   static const struct
   {
-    int event_code;
+    int32_t event_code;
     ToolboxEventHandler *handler;
   }
   tbox_handlers[] =

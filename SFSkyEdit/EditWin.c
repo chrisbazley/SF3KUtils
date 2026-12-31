@@ -1610,7 +1610,7 @@ static inline bool register_wimp_handlers(EditWin *const edit_win)
 
 static bool create_view(SkyFile *file);
 
-static int misc_tb_event(int const event_code, ToolboxEvent *const event,
+static int misc_tb_event(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   EditWin *const edit_win = handle;
@@ -1885,7 +1885,7 @@ static int misc_tb_event(int const event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int value_changed(int const event_code, ToolboxEvent *const event,
+static int value_changed(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const NumberRangeValueChangedEvent * const nrvc =

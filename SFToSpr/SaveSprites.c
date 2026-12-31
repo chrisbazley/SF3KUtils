@@ -19,6 +19,7 @@
  */
 
 /* ANSI library files */
+#include <inttypes.h>
 #include "stdlib.h"
 #include <stdbool.h>
 #include <assert.h>
@@ -79,9 +80,9 @@ typedef struct
     char nil;
     void *ptr;
   } input_buffer; /* flex_block */
-  void      *output_buffer; /* flex block */
-  int        reset_radio;
-  int        input_file_type;
+  void       *output_buffer; /* flex block */
+  ComponentId reset_radio;
+  int         input_file_type;
   _Optional SFTSaveBoxDeletedFn *deleted_cb;
 }
 SaveSprites;
@@ -159,12 +160,12 @@ static int get_size(SaveSprites *const savefile_data, ConverterFn *const fn)
 
 /* ----------------------------------------------------------------------- */
 
-static _Optional ConverterFn *pick_converter(SaveSprites *const savefile_data, int const radio_button)
+static _Optional ConverterFn *pick_converter(SaveSprites *const savefile_data, ComponentId const radio_button)
 {
   _Optional ConverterFn *fn = NULL;
 
   assert(savefile_data);
-  DEBUGF("Input filetype is 0x%x, output component ID is 0x%x\n",
+  DEBUGF("Input filetype is 0x%x, output component ID is %" PRId32 "\n",
          savefile_data->input_file_type, radio_button);
 
   static ConverterFn *const tile_conv[] =
@@ -210,7 +211,7 @@ static _Optional ConverterFn *pick_converter(SaveSprites *const savefile_data, i
 
   if (table)
   {
-    if (radio_button >= 0 && (unsigned)radio_button < ARRAY_SIZE(*table))
+    if (radio_button >= 0 && (uint32_t)radio_button < ARRAY_SIZE(*table))
     {
       fn = (*table)[radio_button];
     }
@@ -220,10 +221,10 @@ static _Optional ConverterFn *pick_converter(SaveSprites *const savefile_data, i
 
 /* ----------------------------------------------------------------------- */
 
-static bool change_output(SaveSprites *const savefile_data, int const radio_button)
+static bool change_output(SaveSprites *const savefile_data, ComponentId const radio_button)
 {
   assert(savefile_data != NULL);
-  DEBUGF("Changing output mode to %d\n", radio_button);
+  DEBUGF("Changing output mode to %" PRId32 "\n", radio_button);
 
   /* Update the file type icon displayed in the savebox */
   static int const filetypes[] =
@@ -233,7 +234,7 @@ static bool change_output(SaveSprites *const savefile_data, int const radio_butt
     [ComponentId_Images_Radio] = FileType_Sprite,
   };
 
-  if (radio_button < 0 || (unsigned)radio_button >= ARRAY_SIZE(filetypes))
+  if (radio_button < 0 || (uint32_t)radio_button >= ARRAY_SIZE(filetypes))
   {
     return false;
   }
@@ -305,7 +306,7 @@ static bool write_sprite_or_csv(Writer *const writer, void *const handle,
  * Toolbox event handlers
  */
 
-static int save_to_file(const int event_code, ToolboxEvent *const event,
+static int save_to_file(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == SaveAs_SaveToFile);
@@ -316,7 +317,7 @@ static int save_to_file(const int event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int fill_buffer(const int event_code, ToolboxEvent *const event,
+static int fill_buffer(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == SaveAs_FillBuffer);
@@ -332,7 +333,7 @@ static int fill_buffer(const int event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int save_completed(const int event_code, ToolboxEvent *const event,
+static int save_completed(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   SaveSprites * const savefile_data = handle;
@@ -353,7 +354,7 @@ static int save_completed(const int event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int actionbutton_selected(const int event_code, ToolboxEvent *const event,
+static int actionbutton_selected(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const ActionButtonSelectedEvent * const abse = (ActionButtonSelectedEvent *)event;
@@ -385,7 +386,7 @@ static int actionbutton_selected(const int event_code, ToolboxEvent *const event
 
 /* ----------------------------------------------------------------------- */
 
-static int radiobutton_state_changed(const int event_code, ToolboxEvent *const event,
+static int radiobutton_state_changed(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const RadioButtonStateChangedEvent * const rbsce =
@@ -422,7 +423,7 @@ _Optional SFTSaveBox *SaveSprites_create(char const *save_path, int x, bool data
 {
   static const struct
   {
-    int event_code;
+    int32_t event_code;
     ToolboxEventHandler *handler;
   }
   tbox_handlers[] =

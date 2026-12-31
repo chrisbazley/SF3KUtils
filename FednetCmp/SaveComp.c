@@ -19,6 +19,7 @@
  */
 
 /* ANSI library files */
+#include <stdint.h>
 #include <assert.h>
 #include "stdlib.h"
 #include "stdio.h"
@@ -107,7 +108,7 @@ static void destroy_savecomp(FNCSaveBox *const savebox)
  * Toolbox event handlers
  */
 
-static int stringset_value_changed(int const event_code,
+static int stringset_value_changed(int32_t const event_code,
   ToolboxEvent *const event, IdBlock *const id_block, void *const handle)
 {
   /* New file type selected from StringSet */
@@ -133,7 +134,7 @@ static int stringset_value_changed(int const event_code,
 
 /* ----------------------------------------------------------------------- */
 
-static int save_to_file(int const event_code, ToolboxEvent *const event,
+static int save_to_file(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   SaveAsSaveToFileEvent * const sastfe = (SaveAsSaveToFileEvent *)event;
@@ -151,7 +152,7 @@ static int save_to_file(int const event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int fill_buffer(int const event_code, ToolboxEvent *const event,
+static int fill_buffer(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   const SaveAsFillBufferEvent * const safbe = (SaveAsFillBufferEvent *)event;
@@ -171,7 +172,7 @@ static int fill_buffer(int const event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int actionbutton_selected(int const event_code,
+static int actionbutton_selected(int32_t const event_code,
   ToolboxEvent *const event, IdBlock *const id_block, void *const handle)
 {
   const ActionButtonSelectedEvent * const abse =

@@ -19,6 +19,7 @@
  */
 
 /* ISO library files */
+#include <stdint.h>
 #include <stdbool.h>
 #include <assert.h>
 
@@ -48,7 +49,7 @@ static bool dcs_open_parent = false;
 /* ----------------------------------------------------------------------- */
 /*                         Private functions                               */
 
-static int dcs_save(int const event_code, ToolboxEvent *const event,
+static int dcs_save(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == DCS_Save);
@@ -72,7 +73,7 @@ static int dcs_save(int const event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int dcs_discard(int const event_code, ToolboxEvent *const event,
+static int dcs_discard(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == DCS_Discard);
@@ -106,7 +107,7 @@ void DCS_initialise(ObjectId id)
   /* Install event handlers */
   static const struct
   {
-    int event_code;
+    int32_t event_code;
     ToolboxEventHandler *handler;
   }
   tbox_handlers[] =

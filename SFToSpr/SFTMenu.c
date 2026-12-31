@@ -19,6 +19,7 @@
  */
 
 /* ANSI library files */
+#include <stdint.h>
 #include <assert.h>
 #include <stddef.h>
 
@@ -50,7 +51,7 @@ enum
 /* ----------------------------------------------------------------------- */
 /*                         Private functions                               */
 
-static int about_to_be_shown(const int event_code, ToolboxEvent *const event,
+static int about_to_be_shown(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == Menu_AboutToBeShown);
@@ -69,7 +70,7 @@ static int about_to_be_shown(const int event_code, ToolboxEvent *const event,
 
 /* ----------------------------------------------------------------------- */
 
-static int menu_selection(const int event_code, ToolboxEvent *const event,
+static int menu_selection(const int32_t event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   assert(event_code == Menu_Selection);

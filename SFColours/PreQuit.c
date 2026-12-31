@@ -19,6 +19,7 @@
  */
 
 /* ISO library files */
+#include <stdint.h>
 #include "stdlib.h"
 #include "stdio.h"
 #include <stdbool.h>
@@ -74,7 +75,7 @@ static void cb_released(void)
 
 /* ----------------------------------------------------------------------- */
 
-static int quit(int const event_code, ToolboxEvent *const event,
+static int quit(int32_t const event_code, ToolboxEvent *const event,
   IdBlock *const id_block, void *const handle)
 {
   NOT_USED(event);

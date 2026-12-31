@@ -21,6 +21,7 @@
 /* ISO library files */
 #include "stdio.h"
 #include <stdbool.h>
+#include <inttypes.h>
 
 /* RISC OS library files */
 #include "kernel.h"
@@ -48,6 +49,9 @@
 #define WIMP_FORE_COLOUR (0)
 #define SHOW_INDEX_NOT_COLNUM (0)
 
+#define ColourBandDFGColour ((uint32_t)0xffffff) /* BbGgRr format, for dark colours */
+#define ColourBandLFGColour ((uint32_t)0x000000) /* BbGgRr format, for light colours */
+
 /* Constant numeric values */
 enum
 {
@@ -56,8 +60,6 @@ enum
   ColourBandHeight    = 32,
   ColourBandVGap      = 16,
   ColourBandHGap      = 8,
-  ColourBandDFGColour = 0xffffff, /* BbGgRr format, for dark colours */
-  ColourBandLFGColour = 0x000000, /* BbGgRr format, for light colours */
   CaretThickness      = 4,
   RowHeight           = ColourBandHeight + ColourBandVGap
 };
@@ -327,12 +329,12 @@ void layout_redraw_bbox(int const xmin, int const ymax, BBox *const bbox,
 #if WIMP_FORE_COLOUR
     /* Background colour is 24-bit RGB in icon validation string */
     sprintf(validation_string,
-            "C/%X",
+            "C/%" PRIX32,
             entry >> PaletteEntry_RedShift);
 #else
     /* Both colours are 24-bit RGB */
     sprintf(validation_string,
-            "C%X/%X",
+            "C%" PRIX32 "/%" PRIX32,
             brightness > MaxBrightness/2 ?
               ColourBandLFGColour : ColourBandDFGColour,
             entry >> PaletteEntry_RedShift);

@@ -48,12 +48,9 @@
 #endif
 
 /* Window component IDs */
-enum
-{
-  ComponentId_FileType_StringSet = 0x01,
-  ComponentId_Cancel_ActButton   = 0x82bc02,
-  ComponentId_Save_ActButton     = 0x82bc03
-};
+#define ComponentId_FileType_StringSet 0x01
+#define ComponentId_Cancel_ActButton   0x82bc02
+#define ComponentId_Save_ActButton     0x82bc03
 
 typedef struct
 {

@@ -221,7 +221,7 @@ jobs:
 
       - name: Compile GUI sources and run Z80 tests
         env:
-          CFLAGS: -mz80 --std-c99 --strictaliasing --enable-warning 378 --disable-warning 94 --disable-warning 110
+          CFLAGS: -mz80 --std-c99 --strictaliasing --enable-warning 378 --disable-warning 110
         run: |
           sdcc --help 2>&1 | grep -F -- --strictaliasing
           cmake -S . -B build-sdcc -DCMAKE_SYSTEM_NAME=Generic \

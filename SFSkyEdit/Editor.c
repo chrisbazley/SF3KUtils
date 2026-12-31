@@ -22,6 +22,7 @@
 #include "stdlib.h"
 #include <stdbool.h>
 #include <stddef.h>
+#include <limits.h>
 #include <assert.h>
 
 /* My library files */
@@ -1688,7 +1689,9 @@ EditResult edit_sky_add_render_offset(EditSky *const edit_sky, int offset)
   DEBUGF("Setting render offset %d\n", render_offset);
 
   int stars_height = sky_get_stars_height(&edit_sky->sky);
+#if INT_MIN < MinStarsHeight
   assert(stars_height >= MinStarsHeight);
+#endif
   assert(stars_height <= MaxStarsHeight);
 
   /* Shift only the bound that could be crossed, so both the bound
@@ -1735,12 +1738,15 @@ EditResult edit_sky_set_stars_height(EditSky *const edit_sky,
 {
   assert(edit_sky != NULL);
 
+#if INT_MIN < MinStarsHeight
   if (stars_height < MinStarsHeight)
   {
     DEBUGF("Clamped stars_height %d\n", stars_height);
     stars_height = MinStarsHeight;
   }
-  else if (stars_height > MaxStarsHeight)
+  else
+#endif
+  if (stars_height > MaxStarsHeight)
   {
     DEBUGF("Clamped stars_height %d\n", stars_height);
     stars_height = MaxStarsHeight;

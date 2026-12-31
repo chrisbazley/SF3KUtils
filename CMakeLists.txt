@@ -44,7 +44,7 @@ if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
     # Run the portable back-end tests and compile the GUI code without linking.
     include(FetchContent)
     FetchContent_Declare(CBUtil GIT_REPOSITORY https://github.com/chrisbazley/CBUtilLib.git
-        GIT_TAG dd501b6d13f42df89c80e11ec895234257fa4b0f)
+        GIT_TAG f01f6cb7c26a3c094d05ccc976981ec948f34756)
     include(cmake/SDCCTests.cmake)
     add_subdirectory(SFColours)
     add_subdirectory(SFSkyEdit)

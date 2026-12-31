@@ -1,7 +1,7 @@
 # Build StreamLib normally, and use the existing disabled-debug macros
 # without building CBDebugLib or its RISC OS support.
 FetchContent_Declare(Stream GIT_REPOSITORY https://github.com/chrisbazley/StreamLib.git
-    GIT_TAG e091bced33db693b658ab11d0cd5e389083b64c4)
+    GIT_TAG 96535db6cf2c10dd7dbf69df39260938ed3caa4e)
 FetchContent_Declare(CBDebug GIT_REPOSITORY https://github.com/chrisbazley/CBDebugLib.git
     GIT_TAG main SOURCE_SUBDIR unused-on-z80)
 FetchContent_Declare(CBOS GIT_REPOSITORY https://github.com/chrisbazley/CBOSLib.git

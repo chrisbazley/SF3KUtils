@@ -20,6 +20,7 @@
 
 /* ISO library files */
 #include <stddef.h>
+#include <stdint.h>
 #include "stdlib.h"
 #include <assert.h>
 
@@ -198,7 +199,7 @@ void Iconbar_initialise(ObjectId id)
 {
   static const struct
   {
-    int msg_no;
+    int32_t msg_no;
     WimpMessageHandler *handler;
   }
   msg_handlers[] =

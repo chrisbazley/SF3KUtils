@@ -330,7 +330,7 @@ void initialise(void)
   int32_t toolbox_events = 0;
   int wimp_version;
 
-  static int wimp_messages[] = {
+  static int32_t wimp_messages[] = {
         Wimp_MDataOpen,
         Wimp_MDataSave, Wimp_MDataSaveAck, Wimp_MDataLoad, Wimp_MDataLoadAck,
         Wimp_MRAMFetch, Wimp_MRAMTransmit,
@@ -359,7 +359,7 @@ void initialise(void)
   };
   static const struct
   {
-    int                 msg_no;
+    int32_t             msg_no;
     WimpMessageHandler *handler;
   }
   msg_handlers[] =

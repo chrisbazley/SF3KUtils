@@ -879,7 +879,7 @@ static int dataload_msg_handler(WimpMessage *const message, void *const handle)
 
 static const struct
 {
-  int                 msg_no;
+  int32_t             msg_no;
   WimpMessageHandler *handler;
 }
 message_handlers[] =

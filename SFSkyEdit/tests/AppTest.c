@@ -1247,7 +1247,7 @@ static int init_pre_quit_msg(WimpPollBlock *poll_block, bool desktop_shutdown,
   return poll_block->user_message.hdr.my_ref;
 }
 
-static int init_msg(WimpPollBlock *poll_block, int action_code)
+static int init_msg(WimpPollBlock *poll_block, int32_t action_code)
 {
   *poll_block = (WimpPollBlock){
     .user_message.hdr =
@@ -1280,7 +1280,7 @@ static void dispatch_event_internal(int event_code, WimpPollBlock *poll_block,
     case Wimp_EUserMessage:
     case Wimp_EUserMessageRecorded:
     case Wimp_EUserMessageAcknowledge:
-      DEBUGF(" (action %d)", ((WimpMessage *)poll_block)->hdr.action_code);
+      DEBUGF(" (action %" PRId32 ")", ((WimpMessage *)poll_block)->hdr.action_code);
       break;
 
     default:
@@ -4050,7 +4050,7 @@ static void test40(void)
   save_close_and_check(id, colour_black);
 }
 
-static void check_not_sent(int action_code)
+static void check_not_sent(int32_t action_code)
 {
   unsigned int count = pseudo_wimp_get_message_count();
   while (count-- > 0)

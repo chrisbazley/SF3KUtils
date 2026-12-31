@@ -742,7 +742,7 @@ static int dataload_msg_handler(WimpMessage *const message, void *const handle)
 
 static const struct
 {
-  int                 msg_no;
+  int32_t             msg_no;
   WimpMessageHandler *handler;
 }
 message_handlers[] =
@@ -1212,7 +1212,7 @@ void IO_initialise(void)
      (should be called last, since it is registered first) */
   static const struct
   {
-    int                 msg_no;
+    int32_t             msg_no;
     WimpMessageHandler *handler;
   }
   msg_handlers[] =
